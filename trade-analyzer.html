@@ -23,14 +23,14 @@
 .sec{font:700 15px var(--d);text-transform:uppercase;letter-spacing:.03em;margin:18px 2px 8px}
 .pc{background:var(--box);border-radius:16px;padding:12px;margin-bottom:8px}
 .pch{font:700 13px var(--d);text-transform:uppercase;letter-spacing:.03em;color:var(--sub);margin-bottom:6px;display:grid;gap:8px}
-.seg3{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}.seg3::-webkit-scrollbar{display:none}
+.seg3{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}.seg3::-webkit-scrollbar{display:none}
 .seg3 button,.seg2 button{flex:none;border:0;background:var(--c2);color:var(--ink);font:700 11.5px var(--ui);padding:6px 10px;border-radius:999px;cursor:pointer;text-transform:none;letter-spacing:0}
 .seg3 button[aria-pressed=true],.seg2 button[aria-pressed=true]{background:var(--acc);color:#111}
 .scroll{overflow-x:auto;margin:0 -4px}
 table{border-collapse:collapse;width:100%;font:600 12px var(--ui);font-variant-numeric:tabular-nums}
 th,td{padding:6px 5px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--sep)}th{color:var(--sub);font:700 10.5px var(--ui);text-transform:uppercase;vertical-align:bottom}
 th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--box)}
-tr.df td{border-top:1.5px solid #44454b;font-weight:800}
+table.fit{table-layout:fixed;width:100%}table.fit th,table.fit td{padding:6px 3px;text-align:center;overflow:hidden;text-overflow:ellipsis}table.fit th:first-child,table.fit td:first-child{text-align:left;width:31%;position:static}table.fit.st th:first-child,table.fit.st td:first-child{width:22%}table.fit.st td{font-size:13px}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:1px}.din{background:var(--win)}.dout{background:var(--lose)}tr.df td{border-top:1.5px solid #44454b;font-weight:800}
 .g{color:var(--win)}.r{color:var(--lose)}.m{color:var(--sub)}.a{color:var(--amb)}
 .note{font-size:11.5px;color:var(--sub);margin:8px 2px 0}
 .pill{display:inline-block;padding:4px 12px;border-radius:999px;font:800 12px var(--ui);color:#111;margin-right:6px}
@@ -196,12 +196,19 @@ function render(){const o=$("out"),A=analyze();
  const rkOf=(p,k)=>k==="sz"?p.srk:k==="pj"?p.rk:(p.win&&p.win[k]&&p.win[k][2]);
  const lineOf=(p,k)=>{if(k==="sz"&&p.sea)return {g:p.sea[0],v:p.sea.slice(2,13)};if(k==="pj"&&p.ros)return {g:p.ros[0],v:p.ros.slice(2,13)};const w=p.win&&p.win[k];return w?{g:w[0],v:w[1].slice(0,11)}:null};
  const rkCell=(p,k)=>{const r=rkOf(p,k);return r?`#${r}`:'<span class="m">–</span>'};
- const rankT=`<div class="pc"><div class="pch">Rank by time frame</div><div class="scroll"><table class="rt"><thead><tr><th>Player</th>${WIN.map(([k,l])=>`<th>${l}</th>`).join("")}</tr></thead><tbody>${PL.map(([p,s])=>`<tr><td><span class="${s==="in"?"g":"r"}">${s}</span> ${esc(p.n)}</td>${WIN.map(([k])=>`<td>${rkCell(p,k)}</td>`).join("")}</tr>`).join("")}</tbody></table></div><p class="note">Per-game rank. This week to last 30 days: our ranking from ESPN box scores among Swish-rostered players. Season and projection: BBM. This week fills in once games are played.</p></div>`;
+ const WS=[["tw","Wk"],["lw","L1W"],["l2","L2W"],["lm","L30"],["sz","Szn"],["pj","Proj"]];
+ const shortP=p=>esc(p.n.split(" ").filter(x=>!/^(Jr\.?|Sr\.?|II|III|IV)$/.test(x)).slice(-1)[0]);
+ const rankT=`<div class="pc"><div class="pch">Rank by time frame</div><table class="fit"><thead><tr><th></th>${WS.map(([k,l])=>`<th>${l}</th>`).join("")}</tr></thead><tbody>${PL.map(([p,s])=>`<tr><td><i class="dot ${s==="in"?"din":"dout"}"></i>${shortP(p)}</td>${WS.map(([k])=>`<td>${rkCell(p,k)}</td>`).join("")}</tr>`).join("")}</tbody></table><p class="note">Wk this week · L1W last week · L2W last 2 weeks · L30 last 30 days (our ranks from ESPN box scores) · Szn season · Proj rest of season (BBM). <i class="dot dout"></i>out <i class="dot din"></i>in</p></div>`;
  const SC=["PTS","REB","AST","3PM","STL","BLK","TO","FG%","FT%"],cellV=(v,i)=>i<7?v[i].toFixed(1):i===7?(v[8]?(v[7]/v[8]).toFixed(3):"–"):(v[10]?(v[9]/v[10]).toFixed(3):"–");
  const sumSide=(side)=>{const ps=PL.filter(x=>x[1]===side).map(x=>lineOf(x[0],st.win)).filter(Boolean);if(!ps.length)return null;return ps.reduce((a,l)=>a.map((x,i)=>x+l.v[i]),new Array(11).fill(0))};
  const si=sumSide("in"),so=sumSide("out");
  const diffRow=si&&so?`<tr class="df"><td>Difference (in − out)</td><td></td>${SC.map((c,i)=>{let d,t;if(i<7){d=si[i]-so[i];t=(d>0?"+":"")+d.toFixed(1);if(i===6)d=-d}else{const a=i===7?[si[7]/si[8],so[7]/so[8]]:[si[9]/si[10],so[9]/so[10]];d=a[0]-a[1];t=(d>0?"+":"")+d.toFixed(3)}return `<td class="${d>0.001?"g":d<-0.001?"r":"m"}">${t}</td>`}).join("")}</tr>`:"";
- const statT=`<div class="pc"><div class="pch">Stats per game <span class="seg3" role="group" aria-label="Stats window">${WIN.map(([k,l])=>`<button type="button" data-w="${k}" aria-pressed="${st.win===k}">${l}</button>`).join("")}</span></div><div class="scroll"><table class="rt"><thead><tr><th>Player</th><th>G</th>${SC.map(c=>`<th>${c}</th>`).join("")}</tr></thead><tbody>${PL.map(([p,s])=>{const L=lineOf(p,st.win);return `<tr><td><span class="${s==="in"?"g":"r"}">${s}</span> ${esc(p.n)}</td>${L?`<td>${Math.round(L.g)}</td>${SC.map((c,i)=>`<td>${cellV(L.v,i)}</td>`).join("")}`:`<td colspan="10" class="m">No games in this window</td>`}</tr>`}).join("")}${diffRow}</tbody></table></div></div>`;
+ const outPs=PL.filter(x=>x[1]==="out").map(x=>x[0]),inPs=PL.filter(x=>x[1]==="in").map(x=>x[0]);
+ const gSum=ps=>{const ls=ps.map(p=>lineOf(p,st.win)).filter(Boolean);return ls.length?ls.reduce((t,l)=>t+l.g,0)/ls.length:null};
+ const cellS=(v,i)=>v?cellV(v,i):"–";
+ const dCell=i=>{if(!si||!so)return '<td class="m">–</td>';let d,t;if(i<7){d=si[i]-so[i];t=(d>0?"+":"")+d.toFixed(1);if(i===6)d=-d}else{const x=i===7?[si[7]/si[8],so[7]/so[8]]:[si[9]/si[10],so[9]/so[10]];d=x[0]-x[1];t=(d>0?"+":"")+d.toFixed(3).replace("0.",".")}return `<td class="${d>0.001?"g":d<-0.001?"r":"m"}">${t}</td>`};
+ const pct=v=>v.replace(/^0\./,".");
+ const statT=`<div class="pc"><div class="pch">Stats per game</div><div class="seg3" role="group" aria-label="Stats window">${WIN.map(([k,l])=>`<button type="button" data-w="${k}" aria-pressed="${st.win===k}">${l}</button>`).join("")}</div><table class="fit st"><thead><tr><th></th><th><i class="dot dout"></i>${outPs.map(shortP).join(" + ")}</th><th><i class="dot din"></i>${inPs.map(shortP).join(" + ")}</th><th>Diff</th></tr></thead><tbody><tr><td>Games</td><td>${gSum(outPs)!=null?Math.round(gSum(outPs)):"–"}</td><td>${gSum(inPs)!=null?Math.round(gSum(inPs)):"–"}</td><td></td></tr>${SC.map((c,i)=>`<tr><td>${c}</td><td>${so?(i>6?pct(cellV(so,i)):cellV(so,i)):"–"}</td><td>${si?(i>6?pct(cellV(si,i)):cellV(si,i)):"–"}</td>${dCell(i)}</tr>`).join("")}</tbody></table>${outPs.length+inPs.length>2?'<p class="note">Two or more players on a side are added together.</p>':""}</div>`;
  const up=C.filter((c,i)=>wk1[i]-wk0[i]>=.8),dn=C.filter((c,i)=>wk1[i]-wk0[i]<=-.8);
  o.innerHTML=`<div class="sec">Players</div>${rankT}${statT}<div class="sec">Verdict</div>
  <span class="pill" style="background:${wc}">${wd}</span><span class="seg" role="group" aria-label="View"><button type="button" data-v="ros" aria-pressed="${st.view==="ros"}">Projections ${sg(Sr.score)}</button><button type="button" data-v="sea" aria-pressed="${st.view==="sea"}">Season stats ${sg(Ss.score)}</button></span>
