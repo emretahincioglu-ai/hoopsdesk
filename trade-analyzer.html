@@ -41,7 +41,7 @@ th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:
 .tile.big{grid-column:1/-1;display:flex;align-items:baseline;justify-content:center;gap:10px;text-align:left}
 .tile[aria-pressed=true]{box-shadow:inset 0 0 0 1.5px var(--acc)}
 .tile small{display:block;color:var(--sub);font:600 10px/1.25 var(--ui)}.tile.big small{display:inline}
-.tile b{display:block;font:800 18px/1.15 var(--d);margin:2px 0}.tile.big b{display:inline;font-size:24px}
+.tile b{display:block;font:800 18px/1.15 var(--d);margin:2px 0}.tile.big b{display:inline;font-size:22px}
 .expl{margin:0 0 6px}.ex1{background:var(--box);border-radius:16px;padding:12px 14px}.ex1>b{display:block;font:700 14px var(--d);text-transform:uppercase;letter-spacing:.03em;margin-bottom:4px}.ex1>div{font:500 13.5px/1.45 var(--ui);color:#e2e2e4}
 .seg2{display:flex;gap:4px;overflow-x:auto;margin-top:8px;scrollbar-width:none}
 .tabs{display:flex;gap:4px;overflow-x:auto;background:var(--box);border-radius:999px;padding:3px;margin-bottom:8px;scrollbar-width:none}
@@ -98,7 +98,7 @@ function evalView(R,me,v,fixedTop){const F=future(R,v),W=D.weeks.filter(w=>w.w>=
  const top=fixedTop||strongest(F,me,v),po=D.po.weeks.map(ws=>{const sum=t=>ws.reduce((a,w)=>add(a,F[t][w]),new Array(11).fill(0));const ps=top.map(o=>{const p=catP(sum(me),sum(o));return {cats:p,win:pWin(p)}});return {win:ps.reduce((s,x)=>s+x.win,0)/ps.length,cats:C.map((c,i)=>ps.reduce((s,x)=>s+x.cats[i],0)/ps.length)}});
  // season totals: actual weeks 1..cur-1 + projected rest (for end-of-season ranks)
  const tot={};D.teams.forEach(t=>{let a=new Array(11).fill(0);W.forEach(w=>a=add(a,F[t.id][w.w]));tot[t.id]=a});
- return {rows,po,tot,top}}
+ return {rows,po,tot,top,F}}
 function rank(totByTeam,me){const val=(a,i)=>i<7?a[i]:i==7?a[7]/a[8]:a[9]/a[10];return C.map((c,i)=>1+D.teams.filter(t=>t.id!=me&&(i==6?val(totByTeam[t.id],i)<val(totByTeam[me],i):val(totByTeam[t.id],i)>val(totByTeam[me],i))).length)}
 function analyze(){const me=st.me,pt=st.pt,G=[...st.give],T=[...st.get];if(!G.length||!T.length)return null;const key=[me,pt,G.sort(),T.sort()].join("|");if(cache[key])return cache[key];
  const R0={};D.teams.forEach(t=>R0[t.id]=roster(t));const gp=R0[me].filter(p=>G.includes(p.id)),tp=R0[pt].filter(p=>T.includes(p.id));
@@ -106,7 +106,7 @@ function analyze(){const me=st.me,pt=st.pt,G=[...st.give],T=[...st.get];if(!G.le
  const pool=D.fa.slice(),adds={[me]:[],[pt]:[]};[[me,gp.length-tp.length],[pt,tp.length-gp.length]].forEach(([id,k])=>{for(let i=0;i<k&&pool.length;i++){const f=pool.shift();R1[id]=R1[id].concat(f);adds[id].push(f)}});
  const drops={[me]:[],[pt]:[]};[[me,tp.length-gp.length],[pt,gp.length-tp.length]].forEach(([id,k])=>{for(let i=0;i<k;i++){const s=R1[id].slice().sort((a,b)=>a.v-b.v);drops[id].push(s[0]);R1[id]=R1[id].filter(p=>p!==s[0])}});
  const A={gp,tp,adds,drops,v:{}};
- ["ros","sea"].forEach(v=>{const b0=evalView(R0,me,v),b1=evalView(R1,me,v,b0.top),p0=evalView(R0,pt,v),p1=evalView(R1,pt,v,p0.top);A.v[v]={b0,b1,p0,p1}});
+ ["ros","sea"].forEach(v=>{const b0=evalView(R0,me,v),b1=evalView(R1,me,v,b0.top),p0=evalView(R0,pt,v),p1=evalView(R1,pt,v,p0.top);A.v[v]={b0,b1,p0,p1,o0:simOdds(b0.F,me),o1:simOdds(b1.F,me)}});
  // past
  const past=D.weeks.filter(w=>w.w<D.cur).map(w=>{const T0=pastTeamWeek(R0,me,pt,null,null,w),T1=pastTeamWeek(R0,me,pt,G,T,w),o=D.opp[w.w]&&D.opp[w.w][me];if(!o||!T0[me]||!T0[o])return null;
   const c0=realCats(T0[me],T0[o]),c1=realCats(T1[me],T1[o]);return {w:w.w,o,c0,c1,r0:res3(c0),r1:res3(c1),T0,T1}}).filter(Boolean);
@@ -114,6 +114,22 @@ function analyze(){const me=st.me,pt=st.pt,G=[...st.give],T=[...st.get];if(!G.le
  A.past={rows:past,rk0:rank(seaTot("T0"),me),rk1:rank(seaTot("T1"),me)};
  A.fair=Math.round(gp.reduce((s,p)=>s+pv(p),0)-tp.reduce((s,p)=>s+pv(p),0));
  return cache[key]=A}
+
+function simOdds(F,me,nSim){nSim=nSim||4000;const ids=D.teams.map(t=>t.id),W=D.weeks.filter(w=>w.w>=D.cur&&w.w<=D.reg);
+ const M=W.map(w=>{const seen=new Set(),arr=[];ids.forEach(a=>{const b=D.opp[w.w]&&D.opp[w.w][a];if(b&&!seen.has(a)&&F[b]){seen.add(a);seen.add(b);arr.push([a,b,pWin(catP(F[a][w.w],F[b][w.w]))])}});return arr});
+ const poW=D.po.weeks.map(ws=>{const sum=t=>ws.reduce((x,w)=>add(x,F[t][w]),new Array(11).fill(0));const S={};ids.forEach(t=>S[t]=sum(t));const P={};ids.forEach(a=>ids.forEach(b=>{if(a!==b)P[a+"_"+b]=pWin(catP(S[a],S[b]))}));return P});
+ const base={};D.teams.forEach(t=>base[t.id]=t.rec[0]);let sd=987654;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+ const play=(a,b,r)=>rnd()<poW[r][a+"_"+b]?a:b;let inPO=0,title=0;
+ for(let k=0;k<nSim;k++){const w={...base};M.forEach(arr=>arr.forEach(([a,b,p])=>{rnd()<p?w[a]++:w[b]++}));const tb={};ids.forEach(i=>tb[i]=rnd());
+  const seeds=ids.slice().sort((x,y)=>(w[y]-w[x])||(tb[y]-tb[x])).slice(0,D.po.teams);if(seeds.includes(me))inPO++;let champ;
+  if(D.po.teams===6){const a=play(seeds[2],seeds[5],0),b=play(seeds[3],seeds[4],0);champ=play(play(seeds[0],b,1),play(seeds[1],a,1),2)}
+  else if(D.po.teams===8){const q=[play(seeds[0],seeds[7],0),play(seeds[3],seeds[4],0),play(seeds[1],seeds[6],0),play(seeds[2],seeds[5],0)];champ=play(play(q[0],q[1],1),play(q[2],q[3],1),2)}
+  else{const q=play(seeds[0],seeds[3],0),r=play(seeds[1],seeds[2],0);champ=play(q,r,1)}
+  if(champ===me)title++}
+ return {po:inPO/nSim*100,title:title/nSim*100}}
+const LV=[["Much worse","#ff5f5f"],["Worse","#ff7d70"],["Slightly worse","#f0a59c"],["Even","#b9bbc0"],["Slightly better","#9fe3b4"],["Better","#62d98d"],["Much better","#3fcf6c"]];
+const lvl=(d,t)=>{const a=Math.abs(d),k=a>=t[2]?3:a>=t[1]?2:a>=t[0]?1:0;return d<0?-k:k};
+const LW=k=>LV[Math.max(-3,Math.min(3,k))+3];const pf=x=>x<9.95?x.toFixed(1):x.toFixed(0);
 function summary(V){const r0=V.b0.rows,r1=V.b1.rows,th=r1[0].win-r0[0].win,mo=r1.slice(0,4).reduce((s,x,i)=>s+x.win-r0[i].win,0),se=r1.reduce((s,x,i)=>s+x.win-r0[i].win,0),
  po=V.b1.po.reduce((s,x,i)=>s+x.win-V.b0.po[i].win,0)/V.b0.po.length,
  score=.15*th*100+.25*(mo/4)*100+.30*(se/r0.length)*100+.30*po*100;return {th,mo,se,po,score,ps:V.p1.rows.reduce((s,x,i)=>s+x.win-V.p0.rows[i].win,0)}}
@@ -128,12 +144,18 @@ function render(){const o=$("out"),A=analyze();
  const pastW=A.past.rows.filter(r=>r.r0!=="W"&&r.r1==="W").length,pastL=A.past.rows.filter(r=>r.r0==="W"&&r.r1!=="W").length;
  const fair=A.fair>8?"They think they win it: easy yes for them":A.fair<-8?"They think they lose it: hard sell":"Looks even to them";
  const R0=V.b0.rows,R1=V.b1.rows,sw=(L,a,b)=>L.slice(a,b).reduce((s,x)=>s+x.win,0),pw=L=>L.reduce((s,x)=>s+x.win,0)/L.length;
+ const levels=V=>{const r0=V.b0.rows,r1=V.b1.rows;const th=(r1[0].win-r0[0].win)*100;const m0=r0.slice(0,4),m1=r1.slice(0,4);const mo=m0.reduce((t,x,i)=>t+(m1[i].win-x.win),0)/m0.length*100;
+  const fu=m0.filter((x,i)=>x.win<.5&&m1[i].win>=.5).length,fd=m0.filter((x,i)=>x.win>=.5&&m1[i].win<.5).length;let lm=lvl(mo,[1,3,6]);if(fu>fd)lm=Math.min(3,lm+1);if(fd>fu)lm=Math.max(-3,lm-1);
+  const lw=lvl(th,[2,5,10]),ls=lvl(V.o1.po-V.o0.po,[2,5,10]),lp=lvl(V.o1.title-V.o0.title,[1,2.5,5]);const lo=Math.round(.15*lw+.25*lm+.30*ls+.30*lp);
+  const up=m0.filter((x,i)=>m1[i].win-x.win>=.02).length,dn=m0.filter((x,i)=>m1[i].win-x.win<=-.02).length;return {lw,lm,ls,lp,lo,up,dn,eq:m0.length-up-dn,n:m0.length}};
+ const Lr=levels(A.v.ros),Ls=levels(A.v.sea),L=st.view==="ros"?Lr:Ls,O0=V.o0,O1=V.o1;
+ const wT=(k,big)=>{const [w,c]=LW(k);return `<b style="color:${c}${big?"":";font-size:15px"}">${w}</b>`};
  const tiles=`<div class="tiles">
-  <button type="button" class="tile big" data-f="0" aria-pressed="${st.frame===0}"><small>Overall</small><b class="${cl(S.score,2)}">${sg(S.score)}</b><small>points of win chance, weighted. ±2 = even</small></button>
-  <button type="button" class="tile" data-f="1" aria-pressed="${st.frame===1}"><small>This week vs ${nm(R0[0].o).split(" ")[0]}</small><b class="${cl(S.th)}">${(R0[0].win*100).toFixed(0)}→${(R1[0].win*100).toFixed(0)}%</b><small>chance to win the week</small></button>
-  <button type="button" class="tile" data-f="2" aria-pressed="${st.frame===2}"><small>Next month (wks ${D.cur}–${D.cur+3})</small><b class="${cl(S.mo,.1)}">${sw(R0,0,4).toFixed(1)}→${sw(R1,0,4).toFixed(1)}</b><small>expected wins of 4</small></button>
-  <button type="button" class="tile" data-f="3" aria-pressed="${st.frame===3}"><small>Rest of season (wks ${D.cur}–${D.reg})</small><b class="${cl(S.se,.2)}">${sw(R0,0,R0.length).toFixed(1)}→${sw(R1,0,R1.length).toFixed(1)}</b><small>expected wins of ${R0.length}</small></button>
-  <button type="button" class="tile" data-f="4" aria-pressed="${st.frame===4}"><small>Playoffs</small><b class="${cl(S.po)}">${(pw(V.b0.po)*100).toFixed(0)}→${(pw(V.b1.po)*100).toFixed(0)}%</b><small>chance per round vs the top 3</small></button></div>`;
+  <button type="button" class="tile big" data-f="0" aria-pressed="${st.frame===0}"><small>Overall</small>${wT(L.lo,1)}<small>from the four below</small></button>
+  <button type="button" class="tile" data-f="1" aria-pressed="${st.frame===1}"><small>This week</small>${wT(L.lw)}<small>win chance ${(R0[0].win*100).toFixed(0)}→${(R1[0].win*100).toFixed(0)}%<br>vs ${nm(R0[0].o).split(" ")[0]}</small></button>
+  <button type="button" class="tile" data-f="2" aria-pressed="${st.frame===2}"><small>Next month</small>${wT(L.lm)}<small>▲${L.up} ▼${L.dn} =${L.eq}<br>of ${L.n} weeks</small></button>
+  <button type="button" class="tile" data-f="3" aria-pressed="${st.frame===3}"><small>Rest of season</small>${wT(L.ls)}<small>playoff odds<br>${pf(O0.po)}→${pf(O1.po)}%</small></button>
+  <button type="button" class="tile" data-f="4" aria-pressed="${st.frame===4}"><small>Playoffs</small>${wT(L.lp)}<small>title odds<br>${pf(O0.title)}→${pf(O1.title)}%</small></button></div>`;
  // categories table
  const wk0=C.map((c,i)=>V.b0.rows.reduce((s,x)=>s+x.cats[i],0)),wk1=C.map((c,i)=>V.b1.rows.reduce((s,x)=>s+x.cats[i],0));
  const rk0=rank(V.b0.tot,st.me),rk1=rank(V.b1.tot,st.me);const pw0=C.map((c,i)=>A.past.rows.reduce((s,r)=>s+r.c0[i],0)),pw1=C.map((c,i)=>A.past.rows.reduce((s,r)=>s+r.c1[i],0));
@@ -162,8 +184,8 @@ function render(){const o=$("out"),A=analyze();
   ["Overall",`${wd==="Depends"?"Projections and season stats disagree, so the verdict depends on which you trust. ":""}On ${st.view==="ros"?"projections":"season stats"} the biggest driver is <b>${drv[0][0]}</b> (${sg(drv[0][1])}), then ${drv[1][0]} (${sg(drv[1][1])}). ${fair}.${A.adds[st.me].length?` Open spot filled with ${A.adds[st.me].map(p=>esc(p.n)).join(", ")} (free anyway if you already have droppable players).`:""}${A.drops[st.me].length?` You would drop ${A.drops[st.me].map(p=>esc(p.n)).join(", ")}.`:""}`],
   [`This week vs ${nm(r0[0].o)}`,`${(r0[0].win*100).toFixed(0)}% → ${(r1[0].win*100).toFixed(0)}%. ${gamesLine([futW[0]])}. ${catLine([r0[0]],[r1[0]])}.`],
   [`Next month (weeks ${futW[0]}–${futW[Math.min(3,futW.length-1)]})`,`${sw(r0,0,4).toFixed(1)} → ${sw(r1,0,4).toFixed(1)} expected wins. ${gamesLine(futW.slice(0,4))}. ${catLine(r0.slice(0,4),r1.slice(0,4))}.${mf?" "+mf[0].toUpperCase()+mf.slice(1)+".":""}`],
-  [`Rest of season (weeks ${futW[0]}–${futW[futW.length-1]})`,`${sw(r0,0,r0.length).toFixed(1)} → ${sw(r1,0,r1.length).toFixed(1)} expected wins. ${gamesLine(futW)}. ${catLine(r0,r1)}.${sf?" "+sf[0].toUpperCase()+sf.slice(1)+".":""}`],
-  ["Playoffs",`${(pw(V.b0.po)*100).toFixed(0)}% → ${(pw(V.b1.po)*100).toFixed(0)}% per round vs ${V.b0.top.map(nm).map(x=>x.split(" ")[0]).join(", ")}. ${gamesLine(poW)} in weeks ${poW[0]}–${poW[poW.length-1]}. ${poU.length||poD.length?`${poU.length?`Better in <span class="g">${poU.join(", ")}</span>`:""}${poU.length&&poD.length?"; ":""}${poD.length?`worse in <span class="r">${poD.join(", ")}</span>`:""}.`:"No category moves more than 3 points."}`],
+  [`Rest of season (weeks ${futW[0]}–${futW[futW.length-1]})`,`Playoff odds ${pf(V.o0.po)}% → ${pf(V.o1.po)}%. ${sw(r0,0,r0.length).toFixed(1)} → ${sw(r1,0,r1.length).toFixed(1)} expected wins. ${gamesLine(futW)}. ${catLine(r0,r1)}.${sf?" "+sf[0].toUpperCase()+sf.slice(1)+".":""}`],
+  ["Playoffs",`Title odds ${pf(V.o0.title)}% → ${pf(V.o1.title)}%. Per round: ${(pw(V.b0.po)*100).toFixed(0)}% → ${(pw(V.b1.po)*100).toFixed(0)}% per round vs ${V.b0.top.map(nm).map(x=>x.split(" ")[0]).join(", ")}. ${gamesLine(poW)} in weeks ${poW[0]}–${poW[poW.length-1]}. ${poU.length||poD.length?`${poU.length?`Better in <span class="g">${poU.join(", ")}</span>`:""}${poU.length&&poD.length?"; ":""}${poD.length?`worse in <span class="r">${poD.join(", ")}</span>`:""}.`:"No category moves more than 3 points."}`],
   [`Weeks 1–${D.cur-1}, if you'd had him`,`${pastW||pastL?`${pastW?`<span class="g">${pastW} more win${pastW>1?"s":""}</span> (week${pastW>1?"s":""} ${A.past.rows.filter(r=>r.r0!=="W"&&r.r1==="W").map(r=>r.w).join(", ")})`:""}${pastW&&pastL?", ":""}${pastL?`<span class="r">${pastL} fewer</span> (week${pastL>1?"s":""} ${A.past.rows.filter(r=>r.r0==="W"&&r.r1!=="W").map(r=>r.w).join(", ")})`:""}`:"Same record"}, from real box scores vs the real opponent each week.`]];
  const ex=expl[Math.min(st.frame,expl.length-1)];const explH=`<div class="expl"><div class="ex1"><b>${ex[0]}</b><div>${ex[1]}</div></div><div class="seg2" role="group" aria-label="Time frame">${expl.map(([h],k)=>`<button type="button" data-f="${k}" aria-pressed="${st.frame===k}">${["Overall","This week","Next month","Rest of season","Playoffs","Since week 1"][k]}</button>`).join("")}</div></div>`;
 
@@ -213,7 +235,7 @@ function render(){const o=$("out"),A=analyze();
  const statT=`<div class="pc"><div class="pch">Stats per game</div><div class="seg3 one" role="group" aria-label="Stats window">${[["tw","This wk"],["lw","L1W"],["l2","L2W"],["lm","L30"],["sz","Season"],["pj","Proj"]].map(([k,l])=>`<button type="button" data-w="${k}" aria-pressed="${st.win===k}">${l}</button>`).join("")}</div><div class="gms">Games: <i class="dot dout"></i>${gO!=null?Math.round(gO):"–"} · <i class="dot din"></i>${gI!=null?Math.round(gI):"–"}</div>${blockT([0,1,2,3,4,5,6,7,8])}${outPs.length+inPs.length>2?'<p class="note">Two or more players on a side are added together.</p>':""}</div>`;
  const up=C.filter((c,i)=>wk1[i]-wk0[i]>=.8),dn=C.filter((c,i)=>wk1[i]-wk0[i]<=-.8);
  o.innerHTML=`<div class="sec">Players</div>${rankT}${statT}<div class="sec">Verdict</div>
- <span class="pill" style="background:${wc}">${wd}</span><span class="seg" role="group" aria-label="View"><button type="button" data-v="ros" aria-pressed="${st.view==="ros"}">Projections ${sg(Sr.score)}</button><button type="button" data-v="sea" aria-pressed="${st.view==="sea"}">Season stats ${sg(Ss.score)}</button></span>
+ ${Math.sign(Lr.lo)!==Math.sign(Ls.lo)?`<span class="pill" style="background:var(--amb)">Depends</span>`:""}<span class="seg" role="group" aria-label="View"><button type="button" data-v="ros" aria-pressed="${st.view==="ros"}">Projections · ${LW(Lr.lo)[0]}</button><button type="button" data-v="sea" aria-pressed="${st.view==="sea"}">Season stats · ${LW(Ls.lo)[0]}</button></span>
  ${tiles}${explH}
  <div class="sec">Details</div><div class="tabs" role="group" aria-label="Details">${[["cats","Categories"],["ahead","Weeks ahead"],["past","Since week 1"],["players","Players"],["them","Their side"]].map(([k,l])=>`<button type="button" class="tab" data-t="${k}" aria-pressed="${st.tab===k}">${l}</button>`).join("")}</div><div class="det">${det}</div>${aiH}`;
  o.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{st.tab=b.dataset.t;render()});o.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{st.view=b.dataset.v;render()});o.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{st.frame=+b.dataset.f;render()});o.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{st.win=b.dataset.w;render()})}
