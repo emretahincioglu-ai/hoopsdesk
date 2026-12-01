@@ -50,7 +50,26 @@ th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:
 .det{background:var(--box);border-radius:16px;padding:8px 10px}
 .ai{background:var(--box);border-radius:16px;padding:12px 14px}.aih{margin-bottom:6px}.aibadge{display:inline-block;color:#111;font:800 12.5px var(--ui);padding:5px 12px;border-radius:999px}.ai p{margin:0;font:500 13.5px/1.5 var(--ui);color:#e2e2e4}
 .empty{color:var(--sub);text-align:center;padding:40px 10px}
-.tile{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;padding:9px 4px 8px}.tile .tt{font:800 11.5px var(--ui);color:var(--ink);text-transform:uppercase;letter-spacing:.02em;line-height:1.15;min-height:27px;display:flex;align-items:center;justify-content:center;text-align:center}.tile .tw{display:flex!important;align-items:center;justify-content:center;min-height:38px;font:800 15px/1.1 var(--d)!important;text-align:center;margin:0!important}.tile small{font:600 10px/1.3 var(--ui)!important;color:var(--sub);display:block!important}.tile.big{flex-direction:column!important;align-items:center!important;gap:2px!important}.tile.big .tt{min-height:0}.tile.big .tw{min-height:0;font-size:24px!important}.tiles{background:var(--box);border-radius:16px;padding:4px;gap:0!important;overflow:hidden}.tiles .tile{background:transparent!important;border-radius:0;border-left:1px solid var(--sep)}.tiles .tile:nth-child(2){border-left:0}.tiles .tile.big{border-left:0;border-bottom:1px solid var(--sep);border-radius:12px 12px 0 0;padding:10px 4px 9px}.tiles .tile[aria-pressed=true]{box-shadow:inset 0 -3px 0 var(--acc)!important;background:rgba(255,198,43,.06)!important}</style><script>/*autoupdate*/const BUILD="1796086352";fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD="(\d+)"/);if(m&&m[1]!==BUILD){const u=new URL(location.href);if(u.searchParams.get("b")!==m[1]){u.searchParams.set("b",m[1]);location.replace(u.toString())}}}).catch(()=>{});</script></head><body><div class="app">
+.tile{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;padding:9px 4px 8px}.tile .tt{font:800 11.5px var(--ui);color:var(--ink);text-transform:uppercase;letter-spacing:.02em;line-height:1.15;min-height:27px;display:flex;align-items:center;justify-content:center;text-align:center}.tile .tw{display:flex!important;align-items:center;justify-content:center;min-height:38px;font:800 15px/1.1 var(--d)!important;text-align:center;margin:0!important}.tile small{font:600 10px/1.3 var(--ui)!important;color:var(--sub);display:block!important}.tile.big{flex-direction:column!important;align-items:center!important;gap:2px!important}.tile.big .tt{min-height:0}.tile.big .tw{min-height:0;font-size:24px!important}.tiles{background:var(--box);border-radius:16px;padding:4px;gap:0!important;overflow:hidden}.tiles .tile{background:transparent!important;border-radius:0;border-left:1px solid var(--sep)}.tiles .tile:nth-child(2){border-left:0}.tiles .tile.big{border-left:0;border-bottom:1px solid var(--sep);border-radius:12px 12px 0 0;padding:10px 4px 9px}.tiles .tile[aria-pressed=true]{box-shadow:inset 0 -3px 0 var(--acc)!important;background:rgba(255,198,43,.06)!important}
+/* From Uiverse.io by adamgiebl - https://uiverse.io/adamgiebl/horrible-rabbit-39
+   MIT License, Copyright (c) adamgiebl (Adam Giebl)
+   (card base: rounded shape and layered shadow stack)
+   From Uiverse.io by joe-watson-sbf - https://uiverse.io/joe-watson-sbf/honest-bullfrog-6
+   MIT License, Copyright (c) joe-watson-sbf (Joseph Watzson)
+   (effect: frosted glass, orange orb and line behind, hover glow)
+   Scoped to the verdict card as .vglass / .vglass-box. */
+.vglass{position:relative;color:white;margin:10px 0 8px;isolation:isolate}
+.vglass::before,.vglass::after{content:"";background-color:#fab5704c;position:absolute;z-index:0}
+.vglass::before{border-radius:50%;width:6rem;height:6rem;top:30%;right:7%}
+.vglass::after{height:3rem;top:8%;right:5%;border:1px solid}
+.vglass .vglass-box{position:relative;z-index:1;margin:0!important;
+ background-color:rgba(255,255,255,0.074)!important;border:1px solid rgba(255,255,255,0.222);
+ -webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);
+ border-radius:50px;padding:8px 10px!important;transition:all ease 0.3s;
+ box-shadow:rgba(0,0,0,0.17) 0px -23px 25px 0px inset,rgba(0,0,0,0.15) 0px -36px 30px 0px inset,rgba(0,0,0,0.1) 0px -79px 40px 0px inset,rgba(0,0,0,0.06) 0px 2px 1px,rgba(0,0,0,0.09) 0px 4px 2px,rgba(0,0,0,0.09) 0px 8px 4px,rgba(0,0,0,0.09) 0px 16px 8px,rgba(0,0,0,0.09) 0px 32px 16px}
+.vglass .vglass-box:hover{box-shadow:0px 0px 20px 1px #ffbb763f,rgba(0,0,0,0.17) 0px -23px 25px 0px inset,rgba(0,0,0,0.15) 0px -36px 30px 0px inset,rgba(0,0,0,0.1) 0px -79px 40px 0px inset;border:1px solid rgba(255,255,255,0.454)}
+.vglass .vglass-box .tile.big{border-radius:40px 40px 0 0}
+</style><script>/*autoupdate*/const BUILD="1796086560";fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD="(\d+)"/);if(m&&m[1]!==BUILD){const u=new URL(location.href);if(u.searchParams.get("b")!==m[1]){u.searchParams.set("b",m[1]);location.replace(u.toString())}}}).catch(()=>{});</script></head><body><div class="app">
 <div class="hd"><a class="back" href="./">‹ Trades</a><h1>Trade analyzer</h1><div class="lg" id="asof">Swish Kebabs</div>
 <div class="sumrow"><div id="sum"></div><button class="edit" id="edit" type="button">Edit</button></div></div>
 <div class="picker" id="picker" hidden>
@@ -150,12 +169,12 @@ function render(){const o=$("out"),A=analyze();
   const up=m0.filter((x,i)=>m1[i].win-x.win>=.02).length,dn=m0.filter((x,i)=>m1[i].win-x.win<=-.02).length;return {lw,lm,ls,lp,lo,up,dn,eq:m0.length-up-dn,n:m0.length}};
  const Lr=levels(A.v.ros),Ls=levels(A.v.sea),L=st.view==="ros"?Lr:Ls,O0=V.o0,O1=V.o1;
  const wT=(k,big)=>{const [w,c]=LW(k);return `<b class="tw" style="color:${c}">${w}</b>`};
- const tiles=`<div class="tiles">
+ const tiles=`<div class="vglass"><div class="tiles vglass-box">
   <button type="button" class="tile big" data-f="0" aria-pressed="${st.frame===0}"><span class="tt">Overall</span>${wT(L.lo,1)}<small>from the four below</small></button>
   <button type="button" class="tile" data-f="1" aria-pressed="${st.frame===1}"><span class="tt">This week</span>${wT(L.lw)}<small>win chance<br>${(R0[0].win*100).toFixed(0)}→${(R1[0].win*100).toFixed(0)}%</small></button>
   <button type="button" class="tile" data-f="2" aria-pressed="${st.frame===2}"><span class="tt">Next month</span>${wT(L.lm)}<small>${L.n} weeks<br>▲${L.up} ▼${L.dn} =${L.eq}</small></button>
   <button type="button" class="tile" data-f="3" aria-pressed="${st.frame===3}"><span class="tt">Rest of season</span>${wT(L.ls)}<small>playoff odds<br>${pf(O0.po)}→${pf(O1.po)}%</small></button>
-  <button type="button" class="tile" data-f="4" aria-pressed="${st.frame===4}"><span class="tt">Playoffs</span>${wT(L.lp)}<small>title odds<br>${pf(O0.title)}→${pf(O1.title)}%</small></button></div>`;
+  <button type="button" class="tile" data-f="4" aria-pressed="${st.frame===4}"><span class="tt">Playoffs</span>${wT(L.lp)}<small>title odds<br>${pf(O0.title)}→${pf(O1.title)}%</small></button></div></div>`;
  // categories table
  const wk0=C.map((c,i)=>V.b0.rows.reduce((s,x)=>s+x.cats[i],0)),wk1=C.map((c,i)=>V.b1.rows.reduce((s,x)=>s+x.cats[i],0));
  const rk0=rank(V.b0.tot,st.me),rk1=rank(V.b1.tot,st.me);const pw0=C.map((c,i)=>A.past.rows.reduce((s,r)=>s+r.c0[i],0)),pw1=C.map((c,i)=>A.past.rows.reduce((s,r)=>s+r.c1[i],0));
