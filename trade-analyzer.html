@@ -128,11 +128,14 @@ function render(){const o=$("out"),A=analyze();
  const pastW=A.past.rows.filter(r=>r.r0!=="W"&&r.r1==="W").length,pastL=A.past.rows.filter(r=>r.r0==="W"&&r.r1!=="W").length;
  const fair=A.fair>8?"They think they win it: easy yes for them":A.fair<-8?"They think they lose it: hard sell":"Looks even to them";
  const R0=V.b0.rows,R1=V.b1.rows,sw=(L,a,b)=>L.slice(a,b).reduce((s,x)=>s+x.win,0),pw=L=>L.reduce((s,x)=>s+x.win,0)/L.length;
+ const avgD=(a,b)=>{const L0=R0.slice(a,b),L1=R1.slice(a,b);return L0.reduce((t,x,i)=>t+(L1[i].win-x.win),0)/L0.length*100};
+ const sgP=x=>(Math.abs(x)<0.5?"0":(x>0?"+":"")+x.toFixed(0))+"%";
+ const betterOf=(a,b)=>{const L0=R0.slice(a,b),L1=R1.slice(a,b),n=L0.length,up=L0.filter((x,i)=>L1[i].win-x.win>=.02).length,dn=L0.filter((x,i)=>L1[i].win-x.win<=-.02).length;return up||dn?`${up} better · ${dn} worse`:"no week moves"};
  const tiles=`<div class="tiles">
   <button type="button" class="tile big" data-f="0" aria-pressed="${st.frame===0}"><small>Overall</small><b class="${cl(S.score,2)}">${sg(S.score)}</b><small>points of win chance, weighted. ±2 = even</small></button>
   <button type="button" class="tile" data-f="1" aria-pressed="${st.frame===1}"><small>This week vs ${nm(R0[0].o).split(" ")[0]}</small><b class="${cl(S.th)}">${(R0[0].win*100).toFixed(0)}→${(R1[0].win*100).toFixed(0)}%</b><small>chance to win the week</small></button>
-  <button type="button" class="tile" data-f="2" aria-pressed="${st.frame===2}"><small>Next month (wks ${D.cur}–${D.cur+3})</small><b class="${cl(S.mo,.1)}">${sw(R0,0,4).toFixed(1)}→${sw(R1,0,4).toFixed(1)}</b><small>expected wins of 4</small></button>
-  <button type="button" class="tile" data-f="3" aria-pressed="${st.frame===3}"><small>Rest of season (wks ${D.cur}–${D.reg})</small><b class="${cl(S.se,.2)}">${sw(R0,0,R0.length).toFixed(1)}→${sw(R1,0,R1.length).toFixed(1)}</b><small>expected wins of ${R0.length}</small></button>
+  <button type="button" class="tile" data-f="2" aria-pressed="${st.frame===2}"><small>Next month (wks ${D.cur}–${D.cur+3})</small><b class="${cl(avgD(0,4),1.5)}">${sgP(avgD(0,4))}</b><small>avg win chance a week<br>${betterOf(0,4)}</small></button>
+  <button type="button" class="tile" data-f="3" aria-pressed="${st.frame===3}"><small>Rest of season (wks ${D.cur}–${D.reg})</small><b class="${cl(avgD(0,R0.length),1.5)}">${sgP(avgD(0,R0.length))}</b><small>avg win chance a week<br>${betterOf(0,R0.length)}</small></button>
   <button type="button" class="tile" data-f="4" aria-pressed="${st.frame===4}"><small>Playoffs</small><b class="${cl(S.po)}">${(pw(V.b0.po)*100).toFixed(0)}→${(pw(V.b1.po)*100).toFixed(0)}%</b><small>chance per round vs the top 3</small></button></div>`;
  // categories table
  const wk0=C.map((c,i)=>V.b0.rows.reduce((s,x)=>s+x.cats[i],0)),wk1=C.map((c,i)=>V.b1.rows.reduce((s,x)=>s+x.cats[i],0));
