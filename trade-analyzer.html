@@ -50,7 +50,7 @@ th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:
 .det{background:var(--box);border-radius:16px;padding:8px 10px}
 .ai{background:var(--box);border-radius:16px;padding:12px 14px}.aih{margin-bottom:6px}.aibadge{display:inline-block;color:#111;font:800 12.5px var(--ui);padding:5px 12px;border-radius:999px}.ai p{margin:0;font:500 13.5px/1.5 var(--ui);color:#e2e2e4}
 .empty{color:var(--sub);text-align:center;padding:40px 10px}
-</style><script>/*autoupdate*/const BUILD="1796086020";fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD="(\d+)"/);if(m&&m[1]!==BUILD){const u=new URL(location.href);if(u.searchParams.get("b")!==m[1]){u.searchParams.set("b",m[1]);location.replace(u.toString())}}}).catch(()=>{});</script></head><body><div class="app">
+.tile{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;padding:9px 4px 8px}.tile .tt{font:800 11.5px var(--ui);color:var(--ink);text-transform:uppercase;letter-spacing:.02em;line-height:1.15;min-height:27px;display:flex;align-items:center;justify-content:center;text-align:center}.tile .tw{display:flex!important;align-items:center;justify-content:center;min-height:38px;font:800 15px/1.1 var(--d)!important;text-align:center;margin:0!important}.tile small{font:600 10px/1.3 var(--ui)!important;color:var(--sub);display:block!important}.tile.big{flex-direction:column!important;align-items:center!important;gap:2px!important}.tile.big .tt{min-height:0}.tile.big .tw{min-height:0;font-size:24px!important}</style><script>/*autoupdate*/const BUILD="1796086251";fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD="(\d+)"/);if(m&&m[1]!==BUILD){const u=new URL(location.href);if(u.searchParams.get("b")!==m[1]){u.searchParams.set("b",m[1]);location.replace(u.toString())}}}).catch(()=>{});</script></head><body><div class="app">
 <div class="hd"><a class="back" href="./">‹ Trades</a><h1>Trade analyzer</h1><div class="lg" id="asof">Swish Kebabs</div>
 <div class="sumrow"><div id="sum"></div><button class="edit" id="edit" type="button">Edit</button></div></div>
 <div class="picker" id="picker" hidden>
@@ -149,13 +149,13 @@ function render(){const o=$("out"),A=analyze();
   const lw=lvl(th,[2,5,10]),ls=lvl(V.o1.po-V.o0.po,[2,5,10]),lp=lvl(V.o1.title-V.o0.title,[1,2.5,5]);const lo=Math.round(.15*lw+.25*lm+.30*ls+.30*lp);
   const up=m0.filter((x,i)=>m1[i].win-x.win>=.02).length,dn=m0.filter((x,i)=>m1[i].win-x.win<=-.02).length;return {lw,lm,ls,lp,lo,up,dn,eq:m0.length-up-dn,n:m0.length}};
  const Lr=levels(A.v.ros),Ls=levels(A.v.sea),L=st.view==="ros"?Lr:Ls,O0=V.o0,O1=V.o1;
- const wT=(k,big)=>{const [w,c]=LW(k);return `<b style="color:${c}${big?"":";font-size:15px"}">${w}</b>`};
+ const wT=(k,big)=>{const [w,c]=LW(k);return `<b class="tw" style="color:${c}">${w}</b>`};
  const tiles=`<div class="tiles">
-  <button type="button" class="tile big" data-f="0" aria-pressed="${st.frame===0}"><small>Overall</small>${wT(L.lo,1)}<small>from the four below</small></button>
-  <button type="button" class="tile" data-f="1" aria-pressed="${st.frame===1}"><small>This week</small>${wT(L.lw)}<small>win chance ${(R0[0].win*100).toFixed(0)}→${(R1[0].win*100).toFixed(0)}%<br>vs ${nm(R0[0].o).split(" ")[0]}</small></button>
-  <button type="button" class="tile" data-f="2" aria-pressed="${st.frame===2}"><small>Next month</small>${wT(L.lm)}<small>▲${L.up} ▼${L.dn} =${L.eq}<br>of ${L.n} weeks</small></button>
-  <button type="button" class="tile" data-f="3" aria-pressed="${st.frame===3}"><small>Rest of season</small>${wT(L.ls)}<small>playoff odds<br>${pf(O0.po)}→${pf(O1.po)}%</small></button>
-  <button type="button" class="tile" data-f="4" aria-pressed="${st.frame===4}"><small>Playoffs</small>${wT(L.lp)}<small>title odds<br>${pf(O0.title)}→${pf(O1.title)}%</small></button></div>`;
+  <button type="button" class="tile big" data-f="0" aria-pressed="${st.frame===0}"><span class="tt">Overall</span>${wT(L.lo,1)}<small>from the four below</small></button>
+  <button type="button" class="tile" data-f="1" aria-pressed="${st.frame===1}"><span class="tt">This week</span>${wT(L.lw)}<small>win chance<br>${(R0[0].win*100).toFixed(0)}→${(R1[0].win*100).toFixed(0)}%</small></button>
+  <button type="button" class="tile" data-f="2" aria-pressed="${st.frame===2}"><span class="tt">Next month</span>${wT(L.lm)}<small>${L.n} weeks<br>▲${L.up} ▼${L.dn} =${L.eq}</small></button>
+  <button type="button" class="tile" data-f="3" aria-pressed="${st.frame===3}"><span class="tt">Rest of season</span>${wT(L.ls)}<small>playoff odds<br>${pf(O0.po)}→${pf(O1.po)}%</small></button>
+  <button type="button" class="tile" data-f="4" aria-pressed="${st.frame===4}"><span class="tt">Playoffs</span>${wT(L.lp)}<small>title odds<br>${pf(O0.title)}→${pf(O1.title)}%</small></button></div>`;
  // categories table
  const wk0=C.map((c,i)=>V.b0.rows.reduce((s,x)=>s+x.cats[i],0)),wk1=C.map((c,i)=>V.b1.rows.reduce((s,x)=>s+x.cats[i],0));
  const rk0=rank(V.b0.tot,st.me),rk1=rank(V.b1.tot,st.me);const pw0=C.map((c,i)=>A.past.rows.reduce((s,r)=>s+r.c0[i],0)),pw1=C.map((c,i)=>A.past.rows.reduce((s,r)=>s+r.c1[i],0));
