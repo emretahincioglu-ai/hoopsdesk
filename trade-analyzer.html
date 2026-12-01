@@ -53,23 +53,22 @@ th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:
 .tile{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;padding:9px 4px 8px}.tile .tt{font:800 11.5px var(--ui);color:var(--ink);text-transform:uppercase;letter-spacing:.02em;line-height:1.15;min-height:27px;display:flex;align-items:center;justify-content:center;text-align:center}.tile .tw{display:flex!important;align-items:center;justify-content:center;min-height:38px;font:800 15px/1.1 var(--d)!important;text-align:center;margin:0!important}.tile small{font:600 10px/1.3 var(--ui)!important;color:var(--sub);display:block!important}.tile.big{flex-direction:column!important;align-items:center!important;gap:2px!important}.tile.big .tt{min-height:0}.tile.big .tw{min-height:0;font-size:24px!important}.tiles{background:var(--box);border-radius:16px;padding:4px;gap:0!important;overflow:hidden}.tiles .tile{background:transparent!important;border-radius:0;border-left:1px solid var(--sep)}.tiles .tile:nth-child(2){border-left:0}.tiles .tile.big{border-left:0;border-bottom:1px solid var(--sep);border-radius:12px 12px 0 0;padding:10px 4px 9px}.tiles .tile[aria-pressed=true]{box-shadow:inset 0 -3px 0 var(--acc)!important;background:rgba(255,198,43,.06)!important}
 /* From Uiverse.io by adamgiebl - https://uiverse.io/adamgiebl/horrible-rabbit-39
    MIT License, Copyright (c) adamgiebl (Adam Giebl)
-   (card base: rounded shape and layered shadow stack)
+   (card base: rounded shape and layered shadow stack, on each tile)
    From Uiverse.io by joe-watson-sbf - https://uiverse.io/joe-watson-sbf/honest-bullfrog-6
    MIT License, Copyright (c) joe-watson-sbf (Joseph Watzson)
-   (effect: frosted glass, orange orb and line behind, hover glow)
+   (effect: frosted glass on each tile, orange orb and line behind the group, hover glow)
    Scoped to the verdict card as .vglass / .vglass-box. */
 .vglass{position:relative;color:white;margin:10px 0 8px;isolation:isolate}
 .vglass::before,.vglass::after{content:"";background-color:#fab5704c;position:absolute;z-index:0}
 .vglass::before{border-radius:50%;width:6rem;height:6rem;top:30%;right:7%}
 .vglass::after{height:3rem;top:8%;right:5%;border:1px solid}
-.vglass .vglass-box{position:relative;z-index:1;margin:0!important;
- background-color:rgba(255,255,255,0.074)!important;border:1px solid rgba(255,255,255,0.222);
- -webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);
- border-radius:50px;padding:8px 10px!important;transition:all ease 0.3s;
- box-shadow:rgba(0,0,0,0.17) 0px -23px 25px 0px inset,rgba(0,0,0,0.15) 0px -36px 30px 0px inset,rgba(0,0,0,0.1) 0px -79px 40px 0px inset,rgba(0,0,0,0.06) 0px 2px 1px,rgba(0,0,0,0.09) 0px 4px 2px,rgba(0,0,0,0.09) 0px 8px 4px,rgba(0,0,0,0.09) 0px 16px 8px,rgba(0,0,0,0.09) 0px 32px 16px}
-.vglass .vglass-box:hover{box-shadow:0px 0px 20px 1px #ffbb763f,rgba(0,0,0,0.17) 0px -23px 25px 0px inset,rgba(0,0,0,0.15) 0px -36px 30px 0px inset,rgba(0,0,0,0.1) 0px -79px 40px 0px inset;border:1px solid rgba(255,255,255,0.454)}
-.vglass .vglass-box .tile.big{border-radius:40px 40px 0 0}
-</style><script>/*autoupdate*/const BUILD="1796086560";fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD="(\d+)"/);if(m&&m[1]!==BUILD){const u=new URL(location.href);if(u.searchParams.get("b")!==m[1]){u.searchParams.set("b",m[1]);location.replace(u.toString())}}}).catch(()=>{});</script></head><body><div class="app">
+.vglass .vglass-box{position:relative;z-index:1;margin:0!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;gap:7px!important;overflow:visible!important;border-radius:0!important}
+.vglass .vglass-box .tile{background-color:rgba(255,255,255,0.074)!important;border:1px solid rgba(255,255,255,0.222)!important;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-radius:26px!important;transition:all ease 0.3s;
+ box-shadow:rgba(0,0,0,0.17) 0px -23px 25px 0px inset,rgba(0,0,0,0.15) 0px -36px 30px 0px inset,rgba(0,0,0,0.1) 0px -79px 40px 0px inset,rgba(0,0,0,0.06) 0px 2px 1px,rgba(0,0,0,0.09) 0px 4px 2px,rgba(0,0,0,0.09) 0px 8px 4px,rgba(0,0,0,0.09) 0px 16px 8px,rgba(0,0,0,0.09) 0px 32px 16px!important}
+.vglass .vglass-box .tile.big{border-radius:50px!important}
+.vglass .vglass-box .tile:hover{box-shadow:0px 0px 20px 1px #ffbb763f,rgba(0,0,0,0.17) 0px -23px 25px 0px inset,rgba(0,0,0,0.15) 0px -36px 30px 0px inset,rgba(0,0,0,0.1) 0px -79px 40px 0px inset!important;border:1px solid rgba(255,255,255,0.454)!important}
+.vglass .vglass-box .tile[aria-pressed=true]{border:1.5px solid var(--acc)!important;box-shadow:0px 0px 20px 1px #ffbb763f,rgba(0,0,0,0.17) 0px -23px 25px 0px inset,rgba(0,0,0,0.15) 0px -36px 30px 0px inset!important}
+</style><script>/*autoupdate*/const BUILD="1796086800";fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD="(\d+)"/);if(m&&m[1]!==BUILD){const u=new URL(location.href);if(u.searchParams.get("b")!==m[1]){u.searchParams.set("b",m[1]);location.replace(u.toString())}}}).catch(()=>{});</script></head><body><div class="app">
 <div class="hd"><a class="back" href="./">‹ Trades</a><h1>Trade analyzer</h1><div class="lg" id="asof">Swish Kebabs</div>
 <div class="sumrow"><div id="sum"></div><button class="edit" id="edit" type="button">Edit</button></div></div>
 <div class="picker" id="picker" hidden>
