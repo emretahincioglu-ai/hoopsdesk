@@ -5242,7 +5242,7 @@ function liveOdds(d,L,mine,their){const et=new Date().toLocaleDateString("en-CA"
  const hr=+new Date().toLocaleString("en-US",{timeZone:"America/New_York",hour:"numeric",hour12:false});
  const done=id=>hr<6?new Set():new Set((P[id]||[]).filter(p=>p.slot!=="BE"&&p.slot!=="IR").map(p=>p.id));
  let F=null;if(d.isPts){F={};for(const t in (d.ptm||{}))d.ptm[t].forEach(p=>F[p.id]=+p.fp||0)}
- const RM=sideRest(d,d.team&&d.team.rows,d.grid,done(mine.id),ti,et,F),RO=sideRest(d,d.opTeam&&d.opTeam.rows,d.ogrid,done(their&&their.id),ti,et,F);
+ /* the ESPN lineup in the live feed belongs to scoring period L.sp; until it rolls over to today (overnight), today counts like a future day (best healthy lineup), not yesterday's bench */const spIso=new Date(Date.UTC(2026,9,20)+((+L.sp||1)-1)*864e5).toISOString().slice(0,10),tiL=spIso<et?-2:ti;const RM=sideRest(d,d.team&&d.team.rows,d.grid,done(mine.id),tiL,et,F),RO=sideRest(d,d.opTeam&&d.opTeam.rows,d.ogrid,done(their&&their.id),tiL,et,F);
  const over=!RM.games&&!RO.games,W={};d.LIVE.proj={me:RM.games,op:RO.games,c:W};
  const ph=(dm,v)=>over||v<1e-6?(dm>0?1:dm<0?0:.5):Math.min(.97,Math.max(.03,Phi(dm/Math.sqrt(v))));
  if(d.isPts){const a=agg(RM.starts,"FPTS",F),b=agg(RO.starts,"FPTS",F),em=mine.pts+a.m,eo=(their?their.pts:0)+b.m,w=ph(em-eo,a.v+b.v);
