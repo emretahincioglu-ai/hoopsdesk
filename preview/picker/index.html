@@ -1,0 +1,100 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>New Trade · preview</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@600;700;800;900&family=Inter:wght@500;600;700;800&display=swap">
+<style>
+:root{--bg:#151517;--box:#1d1e21;--c2:#26272b;--sep:#2f3035;--ink:#ececee;--sub:#8e9096;--acc:#ffc62b;--win:#3fcf6c;--lose:#ff5f5f;--ui:"Inter",-apple-system,system-ui,sans-serif;--d:"Roboto Condensed","Arial Narrow",sans-serif;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;background:#000;color:var(--ink);font:14px/1.4 var(--ui)}
+.app{max-width:440px;margin:0 auto;background:var(--bg);min-height:100vh;padding-bottom:120px}
+.hd{position:sticky;top:0;z-index:30;background:#000;padding:12px 16px 12px;border-bottom:1px solid var(--sep)}
+.back{color:var(--acc);font:600 13px var(--ui)}.hd h1{font:900 28px/1 var(--d);margin:4px 0 4px}.hd .s{font:700 11px var(--ui);color:var(--sub);letter-spacing:.05em;text-transform:uppercase}
+.pad{padding:14px 14px 0}
+.side{background:var(--box);border-radius:16px;padding:10px;border:1.5px solid var(--sep);position:relative}
+.side.act{border-color:var(--acc)}
+.shd{display:flex;justify-content:space-between;align-items:center;font:800 10.5px var(--ui);letter-spacing:.07em;color:var(--sub);text-transform:uppercase;margin:2px 4px 8px}
+.shd .tm{display:flex;align-items:center;gap:6px;color:var(--ink);letter-spacing:.02em;text-transform:none;font:800 12px var(--ui)}
+.lg{width:20px;height:20px;border-radius:50%;object-fit:cover;background:#333;flex:none}
+.pl{display:flex;align-items:center;gap:10px;padding:6px 4px;border-radius:12px;animation:pop .28s cubic-bezier(.3,1.5,.6,1)}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+.face{width:52px;height:38px;border-radius:10px;background:#2d2e33;object-fit:cover;object-position:top;flex:none}
+.face.sm{width:40px;height:29px;border-radius:8px}
+.pl .n{flex:1;font:800 15px var(--ui);line-height:1.15}.pl .m{font:600 11.5px var(--ui);color:var(--sub)}
+.fp{font:900 18px var(--d)}.fp small{font:700 9px var(--ui);color:var(--sub);display:block;text-align:right;letter-spacing:.05em}
+.x{width:26px;height:26px;border-radius:50%;background:#2d2e33;color:var(--sub);display:flex;align-items:center;justify-content:center;font:700 14px var(--ui);cursor:pointer;flex:none}
+.tag{font:800 9.5px var(--ui);padding:1px 5px;border-radius:5px;background:#3a2c08;color:var(--acc);margin-left:4px;vertical-align:2px}.tag.r{background:#3a1515;color:var(--lose)}
+.add{position:relative;margin-top:6px}
+.add input{width:100%;background:var(--c2);border:1.5px solid transparent;border-radius:12px;padding:11px 12px 11px 36px;color:var(--ink);font:600 14px var(--ui);outline:none}
+.add input:focus{border-color:var(--acc)}
+.add:before{content:"+";position:absolute;left:13px;top:7px;font:700 20px var(--ui);color:var(--acc)}
+.dd{position:absolute;left:0;right:0;top:calc(100% + 4px);background:#222327;border:1px solid var(--sep);border-radius:12px;z-index:40;overflow:hidden;box-shadow:0 12px 30px #000a}
+.dd .o{display:flex;align-items:center;gap:10px;padding:8px 10px;border-top:1px solid var(--sep);cursor:pointer}.dd .o:first-child{border-top:0}
+.dd .o:hover,.dd .o.hi{background:#2c2d32}.dd .o .n{flex:1;font:700 14px var(--ui)}.dd .o .m{font:600 11px var(--ui);color:var(--sub)}
+.dd .none{padding:12px;color:var(--sub);font:600 12.5px var(--ui)}
+.swap{display:flex;justify-content:center;margin:-6px 0;position:relative;z-index:5}
+.swap b{width:34px;height:34px;border-radius:50%;background:#000;border:1.5px solid var(--sep);display:flex;align-items:center;justify-content:center;color:var(--acc);font-size:16px;cursor:pointer}
+.note{background:#1f1a0b;border:1px solid #4a3c10;border-radius:10px;padding:8px 10px;font:600 12px var(--ui);color:#e8d9a6;margin:10px 0 0}
+.or{display:flex;align-items:center;gap:10px;margin:22px 0 10px;color:var(--sub);font:800 11px var(--ui);letter-spacing:.06em}.or:before,.or:after{content:"";flex:1;height:1px;background:var(--sep)}
+.card{background:var(--box);border-radius:14px;overflow:hidden}
+.trow{display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--sep);cursor:pointer}.card>.trow:first-child{border-top:0}
+.trow .lg{width:30px;height:30px}.trow .n{flex:1;font:700 14px var(--ui)}.trow .rec{font:700 12px var(--ui);color:var(--sub)}
+.trow .chev{color:var(--sub);transition:transform .2s}.trow.open .chev{transform:rotate(90deg)}
+.you{font:800 9.5px var(--ui);padding:1px 5px;border-radius:5px;background:#123018;color:var(--win);margin-left:5px}
+.ros{background:#18191b}
+.rr{display:flex;align-items:center;gap:10px;padding:6px 12px 6px 18px;border-top:1px solid #26272b}
+.rr .n{flex:1;font:700 13px var(--ui)}.rr .m{font:600 11px var(--ui);color:var(--sub)}
+.rr .fpv{font:800 14px var(--d);min-width:30px;text-align:right}
+.pick{width:30px;height:30px;border-radius:9px;border:1.5px solid #4a4b50;display:flex;align-items:center;justify-content:center;font:900 16px var(--ui);color:var(--acc);cursor:pointer;flex:none}
+.pick.on{background:var(--acc);border-color:var(--acc);color:#000}
+.lbl{font:800 10.5px var(--ui);letter-spacing:.07em;color:var(--sub);text-transform:uppercase;margin:0 2px 8px}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#000;border-top:1px solid var(--sep);padding:10px 14px calc(14px + env(safe-area-inset-bottom))}
+.bar .in{max-width:412px;margin:0 auto}
+.btn{background:var(--acc);color:#000;font:900 18px var(--d);text-align:center;padding:14px;border-radius:14px;letter-spacing:.02em;cursor:pointer}
+.btn.dim{background:#2d2e33;color:#6c6d72}
+.sum{text-align:center;font:700 12px var(--ui);color:var(--sub);margin-bottom:8px}
+.proto{font:600 11px var(--ui);color:#5d5e63;text-align:center;margin:18px 0}
+.empty{color:#6c6d72;font:600 12.5px var(--ui);padding:4px 4px 2px}
+</style></head><body><div class="app">
+<div class="hd"><div class="back">‹ Trades</div><h1>New trade</h1><div class="s">Siyonist Lig · step 1 of 3</div></div>
+<div class="pad" id="top"></div>
+<div class="pad"><div class="or">OR PICK FROM TEAMS</div><div class="card" id="teams"></div>
+<div class="proto">Preview · search and rosters work for Real Mardin + Haskemer only · FP/G = Basketball Monster rest-of-season, Dec 3</div></div>
+</div>
+<div class="bar"><div class="in"><div class="sum" id="sum"></div><div class="btn dim" id="go">ANALYZE TRADE →</div></div></div>
+<script>
+const ME=3,NBA={1:'ATL',2:'BOS',3:'NOP',4:'CHI',5:'CLE',6:'DAL',7:'DEN',8:'DET',9:'GSW',10:'HOU',11:'IND',12:'LAC',13:'LAL',14:'MIA',15:'MIL',16:'MIN',17:'BKN',18:'NYK',19:'ORL',20:'PHI',21:'PHX',22:'POR',23:'SAC',24:'SAS',25:'OKC',26:'UTA',27:'WAS',28:'TOR',29:'MEM',30:'CHA'};
+const TEAMS=[[3,'Real Mardin','3-2','https://g.espncdn.com/lm-static/logo-packs/core/AnimalHeads/animal_heads-12.svg'],[4,'Haskemer Baloncesto','4-2','https://g.espncdn.com/lm-static/logo-packs/core/TeamMascots-RobbHarskamp/Team_Mascots-07.svg'],[9,'Ray Ray MALIFATICO','4-2','https://g.espncdn.com/lm-static/logo-packs/core/Mascots/mascots-9.svg'],[11,'Cascadilla Sun Devils','4-2','https://mystique-api.fantasy.espn.com/apis/v1/domains/lm/images/8ea017c0-caf9-11f1-91e2-3915bbb7cba0'],[12,'Chobani MacFit','4-2','https://g.espncdn.com/lm-static/logo-packs/core/Sneakerhead-ESPN/sneakerhead-01.svg'],[1,'Eurasian oystercatcher','3-3','https://natureguide.gr/uploads/en/722/Haematopus_ostralegus/Eurasian_Oystercatcher.jpg'],[2,'Bedri Baykamspor','3-2','https://g.espncdn.com/lm-static/fba/images/default_logos/1.svg'],[8,'Montepaschi Emirgan','3-2','https://g.espncdn.com/lm-static/logo-packs/core/TeamMascots-RobbHarskamp/Team_Mascots-10.svg'],[5,'Usak Sportif','2-4','https://g.espncdn.com/lm-static/logo-packs/core/BobsBurgers/Bob_Happy.svg'],[7,'Anadolu Enfes','2-4','https://mystique-api.fantasy.espn.com/apis/v1/domains/lm/images/a5dcebe0-b841-11f1-8957-6bbc94f5d6e3'],[6,'Eren MCT TECHNIC','1-4','https://mystique-api.fantasy.espn.com/apis/v1/domains/lm/images/34a3ff60-a6c0-11f0-b1c3-bf61c28fbeb9'],[10,'Dia Saba FC','1-5','https://mystique-api.fantasy.espn.com/apis/v1/domains/lm/images/5090d3b0-b763-11f1-b70e-3b79d16938b9']];
+const TM=Object.fromEntries(TEAMS.map(t=>[t[0],t]));
+// name, espnId, nba, pos, fp, status, fantasyTeam
+const P=[['Giannis Antetokounmpo',3032977,14,'PF',56.6,'',3],['Scottie Barnes',4433134,28,'SF',44.0,'DTD',3],['Kyrie Irving',6442,6,'PG',40.8,'',3],['Bam Adebayo',4066261,14,'C',37.0,'',3],['Ausar Thompson',4684742,8,'SF',34.9,'',3],['Keyonte George',4433627,26,'PG',33.1,'',3],['Michael Porter Jr.',4278104,17,'SF',30.7,'',3],['Neemias Queta',4397424,2,'C',28.5,'',3],['Daniss Jenkins',5107199,8,'PG',27.9,'',3],['Ryan Rollins',4591725,15,'SG',27.6,'',3],['Collin Murray-Boyles',5093267,28,'PF',23.8,'IR',3],['Paul Reed',4278562,8,'C',23.5,'',3],['Precious Achiuwa',4431679,23,'PF',17.1,'',3],['Kentavious Caldwell-Pope',2581018,20,'SG',12.2,'',3],
+['Anthony Edwards',4594268,16,'SG',46.0,'OUT',4],['Dyson Daniels',4869342,1,'SG',35.8,'',4],['Trae Young',4277905,27,'PG',35.6,'',4],['Kyshawn George',5174563,27,'SF',34.0,'',4],['Jeremiah Fears',5144091,3,'PG',33.8,'',4],['Pascal Siakam',3149673,11,'PF',33.6,'',4],['Zion Williamson',4395628,3,'PF',33.6,'',4],['Darius Garland',4396907,12,'PG',33.0,'DTD',4],['Caleb Wilson',5095151,4,'PF',31.2,'OUT',4],['Rudy Gobert',3032976,16,'C',25.2,'DTD',4],['Devin Vassell',4395630,24,'SG',24.8,'',4],['Keegan Murray',4594327,23,'PF',24.6,'',4],['Rui Hachimura',4066648,12,'PF',24.4,'OUT',4],['Isaiah Joe',4395702,8,'SG',22.1,'',4],['Bilal Coulibaly',5104155,27,'SG',17.4,'',4]];
+const img=id=>`https://a.espncdn.com/combiner/i?img=/i/headshots/nba/players/full/${id}.png&w=96&h=70`;
+const S=[[],[]];let opn=null,act=-1;
+const byId=id=>P.find(p=>p[1]==id);
+const teamOf=s=>S[s].length?byId(S[s][0])[6]:null;
+const tag=s=>s?`<span class="tag ${s=='OUT'||s=='IR'?'r':''}">${s}</span>`:'';
+function sideHtml(s){const t=teamOf(s);return `<div class="side ${act==s?'act':''}"><div class="shd"><span>${s==0?'Side 1 gives':'Side 2 gives'}</span>${t?`<span class="tm"><img class="lg" src="${TM[t][3]}" onerror="this.style.visibility='hidden'">${TM[t][1]}${t==ME?'<span class="you">YOU</span>':''}</span>`:''}</div>
+${S[s].map(id=>{const p=byId(id);return `<div class="pl"><img class="face" src="${img(p[1])}" onerror="this.style.visibility='hidden'"><div class="n">${p[0]}${tag(p[5])}<div class="m">${NBA[p[2]]} · ${p[3]}</div></div><div class="fp">${p[4].toFixed(1)}<small>FP/G</small></div><span class="x" onclick="rm(${s},${id})">×</span></div>`}).join('')||'<div class="empty">Type a player — any team</div>'}
+<div class="add"><input id="q${s}" placeholder="${S[s].length?'Add another player':'Write a player'}" autocomplete="off" oninput="dd(${s})" onfocus="act=${s};dd(${s});hl()" onkeydown="if(event.key=='Enter'){const o=document.querySelector('#d${s} .o');o&&o.click()}"><div id="d${s}"></div></div></div>`}
+function hl(){document.querySelectorAll('.side').forEach((e,i)=>e.classList.toggle('act',i==act))}
+function dd(s){const q=document.getElementById('q'+s).value.trim().toLowerCase(),el=document.getElementById('d'+s);if(!q){el.innerHTML='';return}
+ const used=new Set([...S[0],...S[1]]);const r=P.filter(p=>!used.has(p[1])&&p[0].toLowerCase().split(/[ .-]/).some(w=>w.startsWith(q))||(!used.has(p[1])&&p[0].toLowerCase().startsWith(q))).slice(0,5);
+ el.innerHTML=`<div class="dd">${r.map(p=>`<div class="o" onmousedown="event.preventDefault()" onclick="addP(${s},${p[1]})"><img class="face sm" src="${img(p[1])}" onerror="this.style.visibility='hidden'"><div class="n">${p[0]}${tag(p[5])}<div class="m">${TM[p[6]][1]} · ${NBA[p[2]]}</div></div><span class="fp" style="font-size:15px">${p[4].toFixed(1)}</span></div>`).join('')||'<div class="none">No match in this preview</div>'}</div>`}
+function addP(s,id){S[s].push(id);draw();const i=document.getElementById('q'+s);i&&i.focus()}
+function rm(s,id){S[s]=S[s].filter(x=>x!=id);draw()}
+function toggle(id){const p=byId(id);for(const s of [0,1])if(S[s].includes(id)){rm(s,id);return}
+ let s=[0,1].find(s=>teamOf(s)==p[6]);if(s==null)s=[0,1].find(s=>!S[s].length);if(s==null)s=1;S[s].push(id);draw()}
+function swap(){S.reverse();draw()}
+function draw(){
+ document.getElementById('top').innerHTML=sideHtml(0)+'<div class="swap"><b onclick="swap()">⇅</b></div>'+sideHtml(1)+note();
+ document.getElementById('teams').innerHTML=TEAMS.map(t=>{const o=opn==t[0];const ros=P.filter(p=>p[6]==t[0]);
+  return `<div class="trow ${o?'open':''}" onclick="opn=opn==${t[0]}?null:${t[0]};draw()"><img class="lg" src="${t[3]}" onerror="this.style.visibility='hidden'"><div class="n">${t[1]}${t[0]==ME?'<span class="you">YOU</span>':''}</div><span class="rec">${t[2]}</span><span class="chev">›</span></div>`+
+  (o?`<div class="ros">${ros.length?ros.map(p=>{const on=S[0].includes(p[1])||S[1].includes(p[1]);return `<div class="rr"><img class="face sm" src="${img(p[1])}" onerror="this.style.visibility='hidden'"><div class="n">${p[0]}${tag(p[5])}<div class="m">${NBA[p[2]]} · ${p[3]}</div></div><span class="fpv">${p[4].toFixed(1)}</span><span class="pick ${on?'on':''}" onclick="toggle(${p[1]})">${on?'✓':'+'}</span></div>`}).join(''):'<div class="rr"><div class="m">Roster loads in the real build</div></div>'}</div>`:'')}).join('');
+ const a=S[0].length,b=S[1].length,g=document.getElementById('go');
+ g.className='btn'+(a&&b?'':' dim');
+ document.getElementById('sum').textContent=a&&b?`${a}-for-${b} trade`:(a||b?'Add a player to the other side':'Write players or pick from teams');
+}
+function note(){const a=S[0].length,b=S[1].length;if(!a||!b||a==b)return '';
+ const s=a<b?0:1,t=teamOf(s);if(!t)return '';const extra=Math.abs(a-b);
+ const used=new Set([...S[0]]);const drop=P.filter(p=>p[6]==t&&!S[s].includes(p[1])&&p[5]!='IR').sort((x,y)=>x[4]-y[4]).slice(0,extra);
+ return `<div class="note">${a}-for-${b} · ${TM[t][1]} gets ${extra} extra — must drop: <b>${drop.map(p=>p[0].split(' ').slice(-1)+' ('+p[4].toFixed(1)+')').join(', ')}</b>, their lowest. <span style="color:var(--acc)">change</span></div>`}
+document.addEventListener('click',e=>{if(!e.target.closest('.add'))document.querySelectorAll('[id^=d]').forEach(d=>{if(d.id=='d0'||d.id=='d1')d.innerHTML=''})});
+draw();
+</script></body></html>
