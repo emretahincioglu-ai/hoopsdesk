@@ -7729,4 +7729,17 @@ return{apply,toggle,ui}})();
 #views .whpick .pkr{display:flex!important;flex-direction:column!important;gap:6px!important}
 #views .whpick .pkr>.pkm{padding:6px 7px!important;margin:0!important}
 #views .whpick .pkr>.pkm.rk2{flex:1}
-</style>
+</style><script>/* Data guard (Dec 4): never show a confident win % when the NBA schedule for the rest of the week didn't load (ESPN unreachable + no backup day). */
+(()=>{const NOGAME=new Set(["2026-11-03","2026-11-26","2026-12-08","2026-12-09","2026-12-11","2027-04-10","2026-12-24","2027-02-19","2027-02-20","2027-02-21","2027-02-22","2027-02-23","2027-02-24"]);
+const et=()=>new Date(Date.now()-2*36e5).toLocaleDateString("en-CA",{timeZone:"America/New_York"});
+const DN=iso=>new Date(iso+"T12:00:00Z").toLocaleDateString("en-US",{weekday:"short",timeZone:"UTC"});
+function check(){try{const d=window.HDX&&HDX.D;if(!d||!d.LIVE||d.LIVE.preview)return hide();const days=d.days||[],t=et();
+ const rest=days.filter(x=>x>t&&!NOGAME.has(x)),bad=[];
+ rest.forEach(iso=>{const G=window.FPSB&&FPSB(iso);if(G&&!Object.keys(G).length)bad.push(iso)});
+ const pr=d.LIVE.proj||{},zero=rest.length>=1&&pr.me===0&&pr.op===0;
+ if(bad.length||zero)show(bad.length?bad:rest);else hide()}catch(e){}}
+function el(){let b=document.getElementById("fpguard");if(!b){b=document.createElement("div");b.id="fpguard";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);transform:translateX(-50%);z-index:99998;max-width:92vw;background:#ff4d4d;color:#fff;font:700 13px -apple-system,system-ui,sans-serif;padding:9px 14px;border-radius:12px;box-shadow:0 6px 20px #0008;text-align:center;line-height:1.35";document.body.appendChild(b)}return b}
+function show(list){const b=el();b.textContent="Schedule for "+list.map(DN).join(", ")+" didn't load. Win % and games left are not reliable right now. Reopen the app in a minute.";b.hidden=false}
+function hide(){const b=document.getElementById("fpguard");if(b)b.hidden=true}
+setTimeout(check,15000);setInterval(check,30000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(check,8000)})})();
+</script>
