@@ -1987,7 +1987,7 @@ S.trades=()=>{const T=window.TH=window.TH||{top:"hub",seg:"for",cat:null};
  const zc=v=>v>1.5?"#1f7a3c":v>.7?"#2b6b3f":v>.2?"#2b5b39":v<-1?"#7a2a2a":v<-.3?"#553232":"#2a2b30";
  const fz=v=>(v>0?"+":"")+v.toFixed(1);
  T.top="builder"; /* hub and finder come later: Trades is the builder only */
- const head=`<div class="whtop"><div class="lt" style="margin-top:8px">Trade Builder</div></div>`;
+ const head=`<div class="whtop"><div class="lt" style="margin-top:8px">Trade Builder</div></div><button type="button" data-taopen="1" style="display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-radius:16px;padding:14px 16px;margin:4px 0 12px;color:#fff;cursor:pointer;background:linear-gradient(rgba(0,0,0,.25),rgba(0,0,0,.25)),radial-gradient(ellipse 120% 160% at 15% 50%,#5b86b3 0%,#2F5F8F 45%,#0b0b0d 100%)"><span style="width:44px;height:44px;flex:none;border-radius:50%;background:#ffc62b;color:#111;display:flex;align-items:center;justify-content:center;font:900 20px 'Roboto Condensed',sans-serif">⇄</span><span style="display:flex;flex-direction:column;gap:2px;flex:1"><b style="font:900 19px 'Roboto Condensed',sans-serif;letter-spacing:.02em">TRADE ANALYZER</b><small style="font:600 12.5px Inter,sans-serif;color:rgba(255,255,255,.8)">Verdict, categories, weeks ahead and the trade breakdown</small></span><span style="font-size:22px;font-weight:800">›</span></button>`;
  const CSS=`<style>.thseg{display:flex;gap:4px;background:#1d1e21;border-radius:999px;padding:3px;margin:2px 0 14px}.thseg button{flex:1;border:0;background:none;color:var(--sub);font:700 15px var(--f-ui,system-ui);padding:9px 0;border-radius:999px;cursor:pointer}.thseg button.on{background:#3a3b40;color:var(--ink)}
 .thsec{display:flex;justify-content:space-between;align-items:baseline;margin:22px 2px 10px}.thsec h2{margin:0;font:900 22px var(--f-disp);text-transform:uppercase;letter-spacing:.02em}.thsec span{font:600 13.5px var(--f-ui,system-ui);color:var(--sub)}
 .thcard{background:#1d1e21;border-radius:18px;padding:14px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
@@ -7742,4 +7742,8 @@ function el(){let b=document.getElementById("fpguard");if(!b){b=document.createE
 function show(list){const b=el();b.textContent="Schedule for "+list.map(DN).join(", ")+" didn't load. Win % and games left are not reliable right now. Reopen the app in a minute.";b.hidden=false}
 function hide(){const b=document.getElementById("fpguard");if(b)b.hidden=true}
 setTimeout(check,15000);setInterval(check,30000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(check,8000)})})();
+</script>
+<script>/* Trade analyzer overlay (Dec 11) */
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-taopen]");if(!b)return;e.preventDefault();let o=document.getElementById("taov");if(!o){o=document.createElement("iframe");o.id="taov";o.title="Trade analyzer";o.style.cssText="position:fixed;inset:0;width:100%;height:100%;border:0;z-index:9999;background:#000";document.body.appendChild(o)}o.src="trade-analyzer.html?embed=1&v="+Date.now();o.hidden=false;document.documentElement.style.overflow="hidden"});
+addEventListener("message",e=>{if(e.data&&e.data.tacl){const o=document.getElementById("taov");if(o){o.hidden=true;o.src="about:blank"}document.documentElement.style.overflow=""}});
 </script>
