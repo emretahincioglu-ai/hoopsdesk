@@ -1,125 +1,47 @@
 <!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Live matchup tracker</title>
+<title>ACL live</title>
 <style>
-:root{--bg:#0d1117;--card:#161b22;--ink:#e6edf3;--mut:#8b949e;--win:#2ea043;--lose:#da3633;--tie:#d29922;--line:#30363d}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 -apple-system,system-ui,sans-serif;padding:12px 16px 40px;max-width:640px;margin:auto}
-h1{font-size:18px;margin:4px 0}.sub{color:var(--mut);font-size:12px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0}
-.score{font-size:30px;font-weight:800;text-align:center}.score small{display:block;font-size:12px;color:var(--mut);font-weight:400}
-table{width:100%;border-collapse:collapse}td,th{padding:6px 4px;text-align:center;border-bottom:1px solid var(--line)}th{color:var(--mut);font-weight:500;font-size:12px}
-td:first-child,th:first-child{text-align:left;font-weight:700}
-.w{color:var(--win);font-weight:700}.l{color:var(--lose);font-weight:700}.t{color:var(--tie);font-weight:700}
-.pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:11px;font-weight:700}
-.pw{background:#2ea04333;color:#56d364}.pl{background:#da363333;color:#ff7b72}.pt{background:#d2992233;color:#e3b341}
-label{font-size:12px;color:var(--mut)}input{width:58px;background:#0d1117;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px;font-size:15px;text-align:center}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:6px 0}
-.grid td{font-size:12px;padding:5px 2px;border:1px solid var(--bg)}.grid .g{background:#2ea04355}.grid .r{background:#da363355}.grid .y{background:#d2992255}
-.big{font-size:20px;font-weight:800;text-align:center;margin:8px 0}
-button{background:#21262d;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px}
+:root{--bg:#0d1117;--card:#161b22;--ink:#e6edf3;--mut:#8b949e;--g:#3fb950;--r:#f85149;--y:#e3b341}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 -apple-system,system-ui,sans-serif;padding:16px;max-width:520px;margin:auto}
+.card{background:var(--card);border-radius:14px;padding:16px;margin:12px 0}
+.hero{text-align:center;font-size:34px;font-weight:900;padding:22px 10px}.hero small{display:block;font-size:15px;font-weight:500;color:var(--mut);margin-top:6px}
+.g{color:var(--g)}.r{color:var(--r)}.y{color:var(--y)}.m{color:var(--mut);font-size:13px}
+.p{display:flex;justify-content:space-between;align-items:center;margin:6px 0}.p b{font-size:19px}
+.nx{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.nx div{background:#0d1117;border-radius:10px;padding:10px;text-align:center;font-size:15px}
+.big{font-size:20px;font-weight:800}
 </style></head><body>
-<h1>ACL Enayileri vs Dort — live</h1>
-<div class="sub" id="asof">loading…</div>
-<div class="card"><div class="score" id="score">–</div></div>
-<div class="card"><b>Live outlook</b> <span class="sub">— updates itself with every refresh</span><div id="duel" class="sub" style="margin:6px 0"></div><ul id="out" style="padding-left:18px;margin:6px 0"></ul>
-<div class="sub" style="margin:10px 0 4px"><b style="color:var(--ink)">Acuff makes that beat you on FG%</b> — row = how Raynaud finishes, column = Acuff's extra shots</div>
-<div style="overflow-x:auto"><table class="grid" id="thr"></table></div>
-<div class="sub" style="margin-top:4px">“4/6” = Acuff beats you if he makes 4+ of his next 6. “safe” = he can't, even making all of them. (Ignores the other Dort players.)</div></div>
-<div class="card"><table id="cats"></table><div class="sub" style="margin-top:6px">Margin = ACL minus Dort (TO: lower wins). Worker data refreshes every 20s and can trail the ESPN app by a few minutes.</div></div>
-
-<details class="card"><summary><b>Manual what-if</b> <span class="sub">(optional)</span></summary>
-<b>FG% scenario</b> <span class="sub">— the shots still left tonight</span>
-<div class="row">
-<div><label>ACL base FGM</label><br><input id="aM" inputmode="numeric"></div>
-<div><label>ACL base FGA</label><br><input id="aA" inputmode="numeric"></div>
-<div><label>Dort base FGM</label><br><input id="dM" inputmode="numeric"></div>
-<div><label>Dort base FGA</label><br><input id="dA" inputmode="numeric"></div>
-<button id="sync">↺ use live</button>
-</div>
-<div class="row">
-<div><label>ACL adds: makes</label><br><input id="am" value="0" inputmode="numeric"></div>
-<div><label>of attempts</label><br><input id="aa" value="0" inputmode="numeric"></div>
-<div><label>Dort adds: makes</label><br><input id="dm" value="0" inputmode="numeric"></div>
-<div><label>of attempts</label><br><input id="da" value="0" inputmode="numeric"></div>
-</div>
-<div class="big" id="res">–</div>
-<div class="sub" style="margin:8px 0 4px">Grid: rows = more ACL shots (Raynaud), columns = more Dort shots (Acuff etc.). Green = ACL wins FG%.</div>
-<div style="overflow-x:auto"><table class="grid" id="grid"></table></div>
-
-<b>FT% scenario</b>
-<div class="row">
-<div><label>ACL adds FTM</label><br><input id="afm" value="0" inputmode="numeric"></div>
-<div><label>of FTA</label><br><input id="afa" value="0" inputmode="numeric"></div>
-<div><label>Dort adds FTM</label><br><input id="dfm" value="0" inputmode="numeric"></div>
-<div><label>of FTA</label><br><input id="dfa" value="0" inputmode="numeric"></div>
-</div><div class="big" id="ftres">–</div></details>
-
-<div class="card"><b>Players with minutes tonight</b><table id="pl"></table></div>
-
+<div class="m" id="t">loading…</div>
+<div class="card hero" id="hero">–</div>
+<div class="card" id="flip"></div>
+<div class="card"><div class="m">IF RAYNAUD'S NEXT SHOT…</div><div class="nx" id="rn"></div></div>
+<div class="card"><div class="m">IF ACUFF'S NEXT SHOT…</div><div class="nx" id="an"></div></div>
+<div class="card" id="pl"></div>
+<div class="m" style="text-align:center">Auto-updates every 20s · data can trail ESPN by a few min · <a style="color:var(--mut)" href="acl-detail.html">details</a></div>
 <script>
-const URL_="https://fantasy-plus.emre-tahincioglu.workers.dev/live?lid=536040189";
-const ME=3;let L=null,FT0=null;
-const CATS=[["PTS","PTS"],["3PM","3PM"],["REB","REB"],["AST","AST"],["STL","STL"],["BLK","BLK"],["TO","TO"]];
-const $=id=>document.getElementById(id),n=v=>+v||0,pct=(m,a)=>a?m/a:0,f3=x=>x.toFixed(3).replace(/^0/,"");
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function cls(d){return d>0?"w":d<0?"l":"t"}
-async function load(){
- try{const r=await fetch(URL_+"&_="+Date.now());const j=await r.json();
-  const m=j.m.find(x=>x.h.id==ME||x.a.id==ME);if(!m)throw 0;
-  const me=m.h.id==ME?m.h:m.a,op=m.h.id==ME?m.a:m.h;
-  const first=!L;L={me:me.s,op:op.s,opId:op.id,P:j.P,ts:j.ts};
-  $("asof").textContent="Worker data: "+new Date(j.ts*1000).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})+" · checked "+new Date().toLocaleTimeString([], {hour:"numeric",minute:"2-digit",second:"2-digit"});
-  sync();render();outlook();
- }catch(e){$("asof").textContent="Can't reach live data — type totals in by hand below."}
-}
-function sync(){if(!L)return;$("aM").value=L.me.FGM;$("aA").value=L.me.FGA;$("dM").value=L.op.FGM;$("dA").value=L.op.FGA;FT0={a:[L.me.FTM,L.me.FTA],d:[L.op.FTM,L.op.FTA]};calc()}
-function render(){
- const a=L.me,d=L.op;let w=0,l=0,t=0,rows="<tr><th>Cat</th><th>ACL</th><th>Dort</th><th>Margin</th></tr>";
- const fg=[pct(a.FGM,a.FGA),pct(d.FGM,d.FGA)],ft=[pct(a.FTM,a.FTA),pct(d.FTM,d.FTA)];
- const all=[["FG%",fg[0],fg[1],1,1],["FT%",ft[0],ft[1],1,1]].concat(CATS.map(([k,lab])=>[lab,n(a[k]),n(d[k]),k=="TO"?-1:1,0]));
- for(const [lab,x,y,sg,isp] of all){const dd=(x-y)*sg,c=cls(Math.abs(dd)<1e-9?0:dd);c=="w"?w++:c=="l"?l++:t++;
-  rows+=`<tr><td>${lab}</td><td>${isp?f3(x):x}</td><td>${isp?f3(y):y}</td><td class="${c}">${isp?((x-y>=0?"+":"")+((x-y)*1000).toFixed(1)+" pts"):((x-y>0?"+":"")+(x-y))}</td></tr>`}
- rows+=`<tr><td>FG</td><td>${a.FGM}/${a.FGA}</td><td>${d.FGM}/${d.FGA}</td><td></td></tr><tr><td>FT</td><td>${a.FTM}/${a.FTA}</td><td>${d.FTM}/${d.FTA}</td><td></td></tr>`;
- $("cats").innerHTML=rows;$("score").innerHTML=`${w}-${l}${t?"-"+t:""}<small>ACL categories won–lost${t?"–tied":""} right now</small>`;
- let pr="<tr><th>Player</th><th>MIN</th><th>FG</th><th>FT</th><th>PTS</th></tr>";
- for(const [tid,lab] of [[ME,"ACL"],[L.opId,"Dort"]])for(const p of (L.P[tid]||[]))if(n(p.s&&p.s.MIN)>0&&p.slot!="BE"&&p.slot!="IR")pr+=`<tr><td>${esc(p.n)} <span class="sub">${lab}</span></td><td>${p.s.MIN}</td><td>${p.s.FGM}/${p.s.FGA}</td><td>${p.s.FTM}/${p.s.FTA}</td><td>${p.s.PTS}</td></tr>`;
- $("pl").innerHTML=pr;
-}
-function calc(){
- const A=[n($("aM").value),n($("aA").value)],D=[n($("dM").value),n($("dA").value)];
- const am=n($("am").value),aa=Math.max(n($("aa").value),am),dm=n($("dm").value),da=Math.max(n($("da").value),dm);
- const x=pct(A[0]+am,A[1]+aa),y=pct(D[0]+dm,D[1]+da);
- $("res").innerHTML=`ACL ${x.toFixed(4)} vs Dort ${y.toFixed(4)} → `+(x>y?'<span class="pill pw">ACL WINS FG%</span>':x<y?'<span class="pill pl">DORT WINS FG%</span>':'<span class="pill pt">TIE</span>');
- const R=[[0,0],[0,1],[1,1],[0,2],[1,2],[2,2],[1,3],[2,3],[3,3],[2,4],[3,4],[3,5]],C=R;
- let g="<tr><th>ACL \\ Dort</th>"+C.map(c=>`<th>${c[0]}/${c[1]}</th>`).join("")+"</tr>";
- for(const r of R){g+=`<tr><th>${r[0]}/${r[1]}</th>`;for(const c of C){const xx=pct(A[0]+r[0],A[1]+r[1]),yy=pct(D[0]+c[0],D[1]+c[1]);g+=`<td class="${xx>yy?"g":xx<yy?"r":"y"}">${xx>yy?"✓":xx<yy?"✗":"="}</td>`}g+="</tr>"}
- $("grid").innerHTML=g;
- if(FT0){const fa=n($("afm").value),faa=Math.max(n($("afa").value),fa),fd=n($("dfm").value),fda=Math.max(n($("dfa").value),fd);
-  const u=pct(FT0.a[0]+fa,FT0.a[1]+faa),v=pct(FT0.d[0]+fd,FT0.d[1]+fda);
-  $("ftres").innerHTML=`ACL ${f3(u)} vs Dort ${f3(v)} → `+(u>v?'<span class="pill pw">ACL WINS FT%</span>':u<v?'<span class="pill pl">DORT WINS FT%</span>':'<span class="pill pt">TIE</span>')}
-}
-document.querySelectorAll("input").forEach(i=>i.addEventListener("input",calc));$("sync").onclick=sync;
-function find(tid,nm){return (L.P[tid]||[]).find(p=>p.n.indexOf(nm)>=0)}
-function outlook(){
- const a=L.me,d=L.op,aM=n(a.FGM),aA=n(a.FGA),dM=n(d.FGM),dA=n(d.FGA);
- const r=find(ME,"Raynaud"),q=find(L.opId,"Acuff");
- const ln=p=>p?`${esc(p.n)} ${p.s.FGM}/${p.s.FGA} FG, ${p.s.PTS} pts, ${p.s.MIN} min`:"not found";
- $("duel").innerHTML="Now: "+ln(r)+" · "+ln(q);
- const beat=(rm,ra,n_)=>{for(let k=0;k<=n_;k++){if((dM+k)/(dA+n_)>(aM+rm)/(aA+ra))return k}return null};
- const wins=(rm,ra,km,ka)=>{const x=pct(aM+rm,aA+ra),y=pct(dM+km,dA+ka);return x>y?"WIN":x<y?"LOSE":"TIE"};
- const out=[],fx=pct(aM,aA),fy=pct(dM,dA);
- out.push(`FG% right now: ACL ${fx.toFixed(4)} vs Dort ${fy.toFixed(4)} — `+(fx>fy?"<span class='w'>you're ahead</span>":fx<fy?"<span class='l'>you're behind</span>":"<span class='t'>dead even</span>"));
- for(const n_ of [4,8]){const k=beat(0,0,n_);out.push(`If Raynaud doesn't shoot again: Acuff beats you at <b>${k==null?"— can't":k+"/"+n_}</b>${k==null?"":" or better"}`)}
- let m=0;while(m<15&&pct(aM,aA+m+1)>fy)m++;out.push(`If Acuff doesn't shoot again: Raynaud can miss <b>${m}</b> straight and you still win FG%`);
- for(const [rm,ra,km,ka] of [[0,4,5,8],[2,4,4,8],[1,3,3,6],[3,4,5,8]]){const w=wins(rm,ra,km,ka);out.push(`Acuff ${km}/${ka} + Raynaud ${rm}/${ra} → <span class="${w=="WIN"?"w":w=="LOSE"?"l":"t"}">you ${w}</span>`)}
- const fa=pct(a.FTM,a.FTA),fd=pct(d.FTM,d.FTA);
- if(fa>fd){let j=0;while(j<30&&pct(a.FTM,a.FTA+j)>fd)j++;let mm=0;while(mm<30&&pct(n(d.FTM)+mm,n(d.FTA)+mm)<=fa)mm++;out.push(`FT%: you lead. Dort would need <b>${mm}</b> straight makes to pass you (or you'd need ${j} straight misses)`)}
- else if(fa<fd){let mm=0;while(mm<30&&pct(n(a.FTM)+mm,n(a.FTA)+mm)<=fd)mm++;out.push(`FT%: you trail. You'd need <b>${mm}</b> straight makes to pass`)}
- for(const [k,lab] of CATS){const g=(n(a[k])-n(d[k]))*(k=="TO"?-1:1);if(Math.abs(g)<=3)out.push(`${lab}: `+(g==0?"<span class='t'>tied</span> — next one decides it":g>0?`<span class='w'>up ${g}</span> — close, can flip`:`<span class='l'>down ${-g}</span> — reachable`))}
- $("out").innerHTML=out.map(x=>"<li>"+x+"</li>").join("");
- const R=[[0,0],[0,2],[1,2],[2,2],[0,4],[1,4],[2,4],[3,4],[4,4]],N=[2,4,6,8];
- let t="<tr><th>Raynaud ↓ / Acuff →</th>"+N.map(x=>`<th>next ${x}</th>`).join("")+"</tr>";
- for(const [rm,ra] of R){t+=`<tr><th>${ra?rm+"/"+ra:"no more"}</th>`;for(const n_ of N){const k=beat(rm,ra,n_);t+=k==null?'<td class="g">safe</td>':`<td class="${k/n_>=.5?"y":"r"}">${k}/${n_}</td>`}t+="</tr>"}
- $("thr").innerHTML=t;
-}
-load();setInterval(load,20000);
+const U="https://fantasy-plus.emre-tahincioglu.workers.dev/live?lid=536040189",ME=3,n=v=>+v||0,q=(m,a)=>a?m/a:0,f=x=>x.toFixed(4).replace(/^0/,"");
+function e(s){return String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";")}
+const res=(x,y)=>x>y?'<span class="g">WIN FG%</span>':x<y?'<span class="r">LOSE FG%</span>':'<span class="y">TIE</span>';
+async function go(){try{
+ const j=await (await fetch(U+"&_="+Date.now())).json(),mt=j.m.find(x=>x.h.id==ME||x.a.id==ME),a=(mt.h.id==ME?mt.h:mt.a).s,o=mt.h.id==ME?mt.a:mt.h,d=o.s;
+ const aM=n(a.FGM),aA=n(a.FGA),dM=n(d.FGM),dA=n(d.FGA),x=q(aM,aA),y=q(dM,dA);
+ // other 8 cats
+ let w=0,l=0,tt=0;[["FTM","FTA"]].forEach(([m,t])=>{const u=q(a[m],a[t]),v=q(d[m],d[t]);u>v?w++:u<v?l++:tt++});
+ for(const k of ["PTS","3PM","REB","AST","STL","BLK","TO"]){const g=(n(a[k])-n(d[k]))*(k=="TO"?-1:1);g>0?w++:g<0?l++:tt++}
+ const W=x>y,T=x==y;
+ $("hero").innerHTML=(W?'<span class="g">YOU\'RE WINNING</span>':T?'<span class="y">TIED</span>':'<span class="r">YOU\'RE LOSING</span>')+
+  `<small>FG%: you ${f(x)} · Dort ${f(y)}<br>Other 8 categories: ${w}–${l}${tt?"–"+tt+" tied":""}${w==l?" → FG% decides the matchup":""}</small>`;
+ // flip
+ let s="";
+ if(!W){let k=0;while(k<20&&q(aM+k,aA+k)<=y)k++;let m=0;while(m<40&&x<=q(dM,dA+m))m++;
+  s=`<div class="big">To take the lead:</div><div style="margin-top:6px">• Raynaud makes <b class="g">${k}</b> in a row<br>• <b>or</b> Acuff misses <b class="g">${m}</b> in a row</div>`}
+ else{let k=0;while(k<20&&q(aM,aA+k)>y)k++;let m=0;while(m<40&&q(dM+m,dA+m)<x)m++;
+  s=`<div class="big">You lose the lead if:</div><div style="margin-top:6px">• Raynaud misses <b class="r">${k}</b> in a row<br>• <b>or</b> Acuff makes <b class="r">${m}</b> in a row</div>`}
+ $("flip").innerHTML=s;
+ $("rn").innerHTML=`<div>✅ goes in<br>${res(q(aM+1,aA+1),y)}</div><div>❌ misses<br>${res(q(aM,aA+1),y)}</div>`;
+ $("an").innerHTML=`<div>✅ goes in<br>${res(x,q(dM+1,dA+1))}</div><div>❌ misses<br>${res(x,q(dM,dA+1))}</div>`;
+ const P=(t,nm)=>(j.P[t]||[]).find(p=>p.n.includes(nm)),r=P(ME,"Raynaud"),c=P(o.id,"Acuff"),line=p=>p?`<div class="p"><span>${e(p.n)}</span><b>${p.s.FGM}/${p.s.FGA}</b></div>`:"";
+ $("pl").innerHTML='<div class="m">TONIGHT (FG)</div>'+line(r)+line(c);
+ $("t").textContent="Updated "+new Date(j.ts*1000).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});
+}catch(_){$("t").textContent="Can't load live data — retrying…"}}
+const $=i=>document.getElementById(i);go();setInterval(go,20000);
 </script></body></html>
