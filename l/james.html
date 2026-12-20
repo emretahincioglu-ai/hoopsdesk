@@ -4474,7 +4474,7 @@ const D=()=>{try{return HDX.D}catch(e){return null}};
 const today=()=>new Date().toLocaleDateString("en-CA",{timeZone:"America/New_York"});
 const who=()=>{try{return (JSON.parse(localStorage.getItem("fp_user")||"null")||{}).u||""}catch(e){return ""}};
 /* who can move players: Emre everywhere, Mert in Dynasty (he co-manages Opponent). Still needs the PIN. */
-const CO={Mert:[""]};
+const CO={Mert:["536040189"],Alp:["982825862"]};
 /* only switch on once the worker actually has the /lineup route (it answers "wrong PIN" to a probe) */
 let READY=false;setTimeout(()=>{try{fetch(FPWORKER+"/lineup",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({pin:"",probe:1})}).then(r=>r.json()).then(j=>{if(j&&(j.error==="wrong PIN"||j.error==="bad request")){READY=true;rer()}}).catch(()=>{})}catch(e){}},2500);
 const ON=()=>{const u=who(),d=D();if(!window.FPWORKER||!READY)return false;if(u==="Emre")return true;return !!(CO[u]&&d&&CO[u].includes(String(d.lid)))};
