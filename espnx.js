@@ -2,7 +2,7 @@
    Hooks into the app's render (HDLAB.after) and replaces only the content of the Team and Waivers tabs.
    The app's top bar and bottom tab bar are untouched. Old pages stay one tap away ("Classic view"). */
 (function(){
-if(window.ESPX)return;
+if(window.ESPX||!/[?&]espx=1/.test(location.search))return; /* parked Dec 23: replaced pages broke the header; restyling the originals instead */
 /* rollout: Emre only until he signs off (or ?espx=1 / localStorage espx_all=1) */
 try{const u=JSON.parse(localStorage.getItem("fp_user")||"null");if(!(u&&u.u==="Emre")&&localStorage.getItem("espx_all")!=="1"&&!/[?&]espx=1/.test(location.search))return}catch(e){return}
 const W="https://fantasy-plus.emre-tahincioglu.workers.dev",WEB="https://site.web.api.espn.com/apis/common/v3/sports/basketball/nba";
