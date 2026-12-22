@@ -110,3 +110,26 @@ for p in sorted(glob.glob(os.path.join(root, '*.html')) + glob.glob(os.path.join
 b = P.get('Christian Braun', {})
 print('players', len(P), 'asof', BBMD['asof'], 'pages', len(changed), changed)
 print('check Braun season', b.get('rk'), 'pg', b.get('rkpg'), 'l1w', ranges['l1w_tot'].get('christian braun'), 'ros', ros and ros['p'].get('Christian Braun', {}).get('rkt'))
+
+# pool.json for the ESPN-style Team/Players pages (espnx.js): per-game rows per window + ESPN ids kept from the last pool.
+try:
+    import unicodedata, re as _re
+    _src = json.load(open(sys.argv[1]))
+    def _nm(s):
+        s = unicodedata.normalize('NFD', s.lower()); s = _re.sub(r'[^a-z]', '', s); return _re.sub(r'(jr|sr|iii|ii|iv)$', '', s)
+    _pp = os.path.join(root, 'pool.json')
+    _ids = {}
+    if os.path.exists(_pp):
+        for _p in json.load(open(_pp)).get('p', []):
+            if _p.get('id'): _ids[_nm(_p['n'])] = _p['id']
+    _P = {}
+    for _key, _lab in [('season_PerGame', 's'), ('l1w_PerGame', 'l7'), ('l2w_PerGame', 'l14'), ('l1m_PerGame', 'l30')]:
+        for _r in _src['win'].get(_key, {}).get('rows', []):
+            _e = _P.setdefault(_r['n'], {'n': _r['n'], 't': _r['t'], 'pos': _r['pos'], 'id': _ids.get(_nm(_r['n']))})
+            _e[_lab] = [_r['rk'], _r['g'], _r['m']] + _r['cs']
+    for _r in (_src.get('ros') or {}).get('pg', []):
+        if _r['n'] in _P: _P[_r['n']]['ros'] = [_r['rk'], _r['g'], _r['m']] + _r['cs']
+    json.dump({'asof': _src.get('pulled'), 'cols': ['rk','g','min','PTS','3PM','REB','AST','STL','BLK','FG%','FT%','TO'], 'p': list(_P.values())}, open(_pp, 'w'), separators=(',', ':'))
+    print('pool.json', len(_P), 'with ids', sum(1 for v in _P.values() if v['id']))
+except Exception as _e:
+    print('pool.json skipped:', _e)
