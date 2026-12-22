@@ -1950,8 +1950,8 @@ function ppRender(keep){const el=ppEl(),{r,tab}=PP,j=PP.data,ok=j&&j.ok,bio=ok?j
  const tabs=`<div class="pptabs">${[["over","Overview"],["build","Build"],["news","News"],["stats","Stats"],["log","Game Log"],["depth","Depth Chart"],["bio","Bio"]].map(([k,l])=>`<button data-pptab="${k}" class="${tab===k?"on":""}">${l}</button>`).join("")}</div>`;
  const cols=[["MIN","min"],["3PT","3PM"],["REB","REB"],["AST","AST"],["STL","STL"],["BLK","BLK"],["TO","TO"],["PTS","PTS"]];
  const seasonTbl=()=>`<table class="ppt"><tr><th></th>${cols.map(c=>`<th>${c[0]}</th>`).join("")}</tr><tr><td class="l">PROJ ${projY}</td>${cols.map(c=>`<td>${c[1]==="min"?f1(r.line.MIN):f1(r.line[c[1]])}</td>`).join("")}</tr>${lastS?`<tr><td class="l">${projY-1}</td>${cols.map(c=>`<td>${f1(lastS[c[1]])}</td>`).join("")}</tr>`:""}</table>`;
- const gcols=[["MIN","min"],["PTS","PTS"],["REB","REB"],["AST","AST"],["3PT","3PM"],["STL","STL"],["BLK","BLK"]];
- const logTbl=gs=>`<table class="ppt pplog"><tr><th class="l">DATE</th><th class="l">OPP</th>${gcols.map(c=>`<th>${c[0]}</th>`).join("")}</tr>${gs.map(g=>`<tr><td class="l">${esc(g.date.replace(/^0/,"").replace("/0","/"))}</td><td class="l">${esc(g.opp)}<i class="${g.wl==="W"?"w":"l"}">${esc(g.wl||"")}</i></td>${gcols.map(c=>`<td class="${c[1]==="PTS"?"b":""}">${g[c[1]]}</td>`).join("")}</tr>`).join("")}</table>`;
+ const gcols=[["MIN","min"],["FG","FG"],["FG%","FGP"],["3PT","3PM"],["FT","FT"],["REB","REB"],["AST","AST"],["STL","STL"],["BLK","BLK"],["TO","TO"],["PTS","PTS"]];
+ const logTbl=gs=>`<table class="ppt pplog"><tr><th class="l">DATE</th><th class="l">OPP</th>${gcols.map(c=>`<th>${c[0]}</th>`).join("")}</tr>${gs.map(g=>`<tr><td class="l">${esc(g.date.replace(/^0/,"").replace("/0","/"))}</td><td class="l">${esc(g.opp)}<i class="${g.wl==="W"?"w":"l"}">${esc(g.wl||"")}</i></td>${gcols.map(c=>`<td class="${c[1]==="PTS"?"b":""}">${c[1]==="FG"?g.FGM+"-"+g.FGA:c[1]==="FT"?g.FTM+"-"+g.FTA:c[1]==="FGP"?(g.FGA?(g.FGM/g.FGA*100).toFixed(1):"0.0"):g[c[1]]}</td>`).join("")}</tr>`).join("")}</table>`;
  const card=(t,body,sub="")=>`<section class="ppc"><div class="ppct"><h2>${t}</h2>${sub}</div>${body}</section>`;
  const wait=(!LIVE&&!window.HDESPN)?`<p class="ppnote">Game logs, news and bio load when Fantasy Plus runs on your PC.</p>`:!j?`<p class="ppnote">Loading from ESPN…</p>`:!ok?`<p class="ppnote">${esc(j.detail||"Couldn't reach ESPN.")}</p>`:"";
  const reg=ok?(j.logs||[]).find(l=>/Regular/.test(l.label)&&!/Play In/.test(l.label))||(j.logs||[])[0]:null;
@@ -2751,11 +2751,11 @@ function cats(I){const W=I.W,keys=["s25","l4","l2","l1"].filter(k=>W[k].z);if(!k
   return `<div class="cr${p?" pu":""}"><b>${c}</b><span class="br"><i style="${v>=0?`left:50%;width:${w}%`:`right:50%;width:${w}%`}" class="${p?"":v>=.5?"g":v<=-.5?"r":"n"}"></i></span><em>${p?"punt":(v>=0?"+":"")+v.toFixed(2)}</em></div>`}).join("")}</div>`};
  return `<section class="fpct${ST.cat?" open":""}"><button class="hd" onclick="FPOV.tog(this)"><h3>Categories</h3><span>${ST.cat?"Hide":"Show"}</span></button><div class="bd"><div class="sg">${keys.map(k=>`<button class="${k===k0?"on":""}" onclick="FPOV.rg(this,'${k}')">${W[k].full.replace("NBA ","")}</button>`).join("")}</div>${keys.map(blk).join("")}</div></section>`}
 function log(r,j,I){const W=I&&I.W,reg=W?W.reg:null,ls=W&&W.s25.line;if(!reg&&!ls)return "";
- const C=[["MIN","MIN","min"],["PTS","PTS","PTS"],["REB","REB","REB"],["AST","AST","AST"],["3PT","3PM","3PM"],["STL","STL","STL"],["BLK","BLK","BLK"]];
+ const C=[["MIN","MIN","min"],["FG","FG","FG"],["FG%","FGP","FGP"],["3PT","3PM","3PM"],["FT","FT","FT"],["REB","REB","REB"],["AST","AST","AST"],["STL","STL","STL"],["BLK","BLK","BLK"],["TO","TO","TO"],["PTS","PTS","PTS"]];const gv=(g,k)=>k==="FG"?g.FGM+"-"+g.FGA:k==="FT"?g.FTM+"-"+g.FTA:k==="FGP"?(g.FGA?(g.FGM/g.FGA*100).toFixed(1):"0.0"):g[k];
  const f1=v=>v==null||isNaN(v)?"–":(+v).toFixed(1);const CUR=(()=>{const n=new Date(),y=n.getMonth()>=8?n.getFullYear()+1:n.getFullYear();return (y-1)+"-"+String(y).slice(2)})(),isCur=!!(reg&&reg.label.indexOf(CUR)===0);const gs=isCur?reg.games.slice(0,8):[];const sa=isCur&&reg.games.length?avg(reg.games):null;
  const rows=[];if(sa)rows.push(`<tr class="fsa"><td class="l" colspan="2">SEASON AVG</td>${C.map(c=>`<td>${f1(sa[c[1]])}</td>`).join("")}</tr>`);
  if(ls&&!(reg&&/2025-26|25-26/.test(reg.label)&&sa))rows.push(`<tr class="fsa"><td class="l" colspan="2">${esc(W.s25.lab)} AVG</td>${C.map(c=>`<td>${f1(ls[c[1]])}</td>`).join("")}</tr>`);
- gs.forEach(g=>rows.push(`<tr><td class="l">${esc(String(g.date).slice(5).replace("-","/"))}</td><td class="l">${esc(g.opp)}<i class="${g.wl==="W"?"w":"l"}">${esc(g.wl||"")}</i></td>${C.map(c=>`<td class="${c[1]==="PTS"?"b":""}">${g[c[2]]}</td>`).join("")}</tr>`));
+ gs.forEach(g=>rows.push(`<tr><td class="l">${esc(String(g.date).slice(5).replace("-","/"))}</td><td class="l">${esc(g.opp)}<i class="${g.wl==="W"?"w":"l"}">${esc(g.wl||"")}</i></td>${C.map(c=>`<td class="${c[1]==="PTS"?"b":""}">${gv(g,c[2])}</td>`).join("")}</tr>`));
  return `<section class="fplg"><h3>Game log</h3><div class="sub">${isCur?esc(reg.label.replace(/^20\d\d-(\d\d)/,"20$1")):"20"+CUR.slice(5)+" Regular Season"} (${esc(r.nba||"")})</div>${gs.length?"":`<p class="nog" style="margin:6px 15px 10px;color:#8e9096;font-size:13px">No regular-season games yet.</p>`}<table><tr><th class="l">DATE</th><th class="l">OPP</th>${C.map(c=>`<th>${c[0]}</th>`).join("")}</tr>${rows.join("")}</table>${gs.length?`<button class="lk" data-pptab="log">See full game log</button>`:""}</section>`}
 function over(o){const{r,j}=o;const I=info(r,j);if(!I)return null;return ovrCard(r,I)+bbmBlock(r)+report(r,I)+log(r,j,I)}
 function more(b){const m=b.closest(".mo");ST.more=!m.classList.contains("open");m.classList.toggle("open",ST.more);b.textContent=ST.more?"Show less":"Show more"}
@@ -7760,4 +7760,32 @@ function show(list){const b=el();b.textContent="Schedule for "+list.map(DN).join
 function hide(){const b=document.getElementById("fpguard");if(b)b.hidden=true}
 setTimeout(check,15000);setInterval(check,30000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(check,8000)})})();
 </script>
-<script src="espnx.js?v=1797978981"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@500;700;800&family=Roboto:wght@400;500;700&display=swap"><style id="espskin">
+/* ESPN skin (Dec 23, 2026): ESPN fonts and sizes on the original Team roster, Players list and player card. Layout unchanged. */
+.ctb th,.ctb td{font-family:Roboto,-apple-system,system-ui,sans-serif!important;font-size:13.6px!important;height:66px!important}
+.ctb tr.rh2 th{height:34px!important;font:700 12px "Roboto Condensed","Arial Narrow",sans-serif!important;letter-spacing:.02em}
+.ctb .nmc .nm b{font:500 14px Roboto,-apple-system,sans-serif!important;max-width:112px!important}
+.ctb .nmc .nm small{font:700 11px Roboto,-apple-system,sans-serif!important;color:#bfc1c5!important}
+.ctb .nmc .av{width:46px!important;height:46px!important}
+.ctb .stk{min-width:216px!important;max-width:216px!important}
+.erst .sp{font-family:"Roboto Condensed","Arial Narrow",sans-serif!important;font-size:11.5px!important;width:54px!important;height:24px!important;border-width:1.5px!important}
+.ctb td.o{font-size:11.5px!important;line-height:14px!important}
+.erst .rhd,.erst .tn,.erst .tl b{font-family:"Roboto Condensed","Arial Narrow",sans-serif}
+.avp,.avt2 .rtr td{height:68px!important}
+.avt2{grid-template-columns:188px minmax(0,1fr)!important}
+.avp .nm b{font:500 15px Roboto,-apple-system,sans-serif!important}
+.avp .nm small{font:700 12px Roboto,-apple-system,sans-serif!important;color:#bfc1c5!important}
+.avt2 .rtr td{font-family:Roboto,-apple-system,sans-serif!important;font-size:15px!important}
+.avt2 .rtr th,.avt2 .rth{font:700 12.5px "Roboto Condensed","Arial Narrow",sans-serif!important;color:#fff!important;letter-spacing:.02em}
+.avcard .avh h3{font:700 19px "Roboto Condensed","Arial Narrow",sans-serif!important;text-transform:uppercase;letter-spacing:.01em}
+.avcard .avt{font-family:"Roboto Condensed","Arial Narrow",sans-serif!important;text-transform:uppercase;font-weight:700!important}
+.tcard .tkn b{font:500 15px Roboto,-apple-system,sans-serif!important}.tcard .tkn small{font:400 13px Roboto,-apple-system,sans-serif!important}
+.pp h1,.pp .ppc h2,section.fplg h3{font-family:"Roboto Condensed","Arial Narrow",sans-serif!important}
+.pp .pplog,section.fplg table{display:block!important;width:auto!important;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none}
+.pp .pplog::-webkit-scrollbar,section.fplg table::-webkit-scrollbar{display:none}
+html body .pp .pplog th,html body .pp .pplog td,html body section.fplg table th,html body section.fplg table td{white-space:nowrap;padding:13px 12px!important;min-width:50px;font-family:Roboto,-apple-system,sans-serif!important;font-size:16px!important}
+html body .pp .pplog th,html body section.fplg table th{font:700 13.5px "Roboto Condensed","Arial Narrow",sans-serif!important;color:#fff!important}
+html body .pp .pplog tr>:first-child,html body section.fplg table tr>:first-child{position:sticky;left:0;z-index:2;background:#1f2023!important;width:66px;min-width:66px;max-width:66px}
+html body .pp .pplog tr>:nth-child(2),html body section.fplg table tr:not(.fsa)>:nth-child(2){position:sticky;left:66px;z-index:2;background:#1f2023!important;width:86px;min-width:86px;max-width:86px;box-shadow:1px 0 0 #34363a}
+html body .pp .pplog tr:nth-child(odd)>td:first-child,html body .pp .pplog tr:nth-child(odd)>td:nth-child(2),html body section.fplg table tr:nth-child(odd)>td:first-child,html body section.fplg table tr:nth-child(odd)>td:nth-child(2){background:#27282b!important}
+</style>
