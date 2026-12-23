@@ -4512,6 +4512,85 @@ document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.c
  const j=await send(moves,day);BUSY=false;
  if(j&&j.ok){toast("Synced to ESPN ✓");try{window.FPROSTPULL&&FPROSTPULL()}catch(x){}}
  else{a.slot=A0;r.slot=B0;rer();toast(j&&j.error==="cancelled"?"Not moved":"ESPN didn't take it: "+((j&&j.error)||"error")+". Open ESPN to move him.",true)}},true);
+/* ---- Quick Lineup + Manage IR (ESPN-style). Uses the same PIN-gated worker /lineup write as tap-to-swap. ---- */
+const qesc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const QN={GSW:"GS",NYK:"NY",SAS:"SA",NOP:"NO",UTA:"UTAH",WAS:"WSH",PHO:"PHX"},qab=a=>{a=String(a||"").toUpperCase();return QN[a]||a};
+let QSCH=null;const qsched=()=>QSCH?Promise.resolve(QSCH):fetch("nba_sched.json?v="+Math.floor(Date.now()/36e5)).then(r=>r.json()).then(j=>(QSCH=j)).catch(()=>({}));
+const qdays=()=>{const d=D(),t=today(),P=(d&&d.lp&&d.lp.periods)||{};let end=null;Object.values(P).forEach(([a,b])=>{if(a<=t&&t<=b)end=b});
+ const out=[];if(!end)return [t];let x=new Date(t+"T12:00:00Z");while(x.toISOString().slice(0,10)<=end){out.push(x.toISOString().slice(0,10));x.setUTCDate(x.getUTCDate()+1)}return out};
+const qslots=()=>{const d=D(),S=(d&&d.lp&&d.lp.slots)||[];const act=[];let ir=0;S.forEach(([s,n])=>{if(s==="IR")ir=n;else if(s!=="BE")for(let i=0;i<n;i++)act.push(s)});return{act,ir}};
+const qfmt=iso=>new Date(iso+"T12:00:00Z").toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",timeZone:"UTC"});
+const OUTX=/OUT|INJURY_RESERVE|SUSPENSION/;
+function qval(r){const v=+r.value;if(isFinite(v)&&r.value!=null)return v;const l=r.line||{};return (+l.FPTS||0)||((+l.PTS||0)+(+l.REB||0)*1.2+(+l.AST||0)*1.5)}
+/* who plays on iso, and whose game has already tipped (locked) */
+function qgames(iso){const G={},now=Date.now();((QSCH||{})[iso]||[]).forEach(([a,h,tip])=>{const lk=Date.parse(tip)<=now;G[a]={lk};G[h]={lk}});return G}
+/* one day: best legal lineup. lineup = {id:slot}. Returns new lineup. */
+function qopt(R,lineup,iso,act){const G=qgames(iso),cur={...lineup},nxt={...lineup};
+ const lockd=R.filter(r=>{const g=G[qab(r.nba)];return g&&g.lk});
+ const free=act.slice();lockd.forEach(r=>{const s=cur[r.id];const i=free.indexOf(s);if(i>=0)free.splice(i,1)});
+ const pool=R.filter(r=>cur[r.id]!=="IR"&&!lockd.includes(r));
+ const cand=pool.filter(r=>G[qab(r.nba)]&&!OUTX.test(r.injury||"")).sort((a,b)=>qval(b)-qval(a));
+ const ok=(r,s)=>elig({...r,slot:cur[r.id]},s);
+ /* greedy-by-value + augmenting paths (optimal for this kind of slot matching) */
+ const M=new Array(free.length).fill(null);
+ const tryP=(r,seen)=>{const order=free.map((s,i)=>i).sort((i,j)=>(free[j]===cur[r.id])-(free[i]===cur[r.id]));for(const i of order){if(seen[i]||!ok(r,free[i]))continue;seen[i]=1;if(M[i]==null||tryP(M[i],seen)){M[i]=r;return true}}return false};
+ const S=[];cand.forEach(r=>{const snap=M.slice();if(tryP(r,{}))S.push(r);else for(let i=0;i<M.length;i++)M[i]=snap[i]});
+ /* re-seat the chosen starters keeping current slots where possible */
+ M.fill(null);const keep=S.slice().sort((a,b)=>(free.includes(cur[b.id])?1:0)-(free.includes(cur[a.id])?1:0));keep.forEach(r=>tryP(r,{}));
+ pool.forEach(r=>{nxt[r.id]="BE"});M.forEach((r,i)=>{if(r)nxt[r.id]=free[i]});
+ /* nobody needs the spot: leave no-game players where they are (ESPN does the same) */
+ pool.filter(r=>!S.includes(r)&&act.includes(cur[r.id])).forEach(r=>{const i=free.findIndex((s,k)=>s===cur[r.id]&&M[k]==null);if(i>=0){M[i]=r;nxt[r.id]=free[i]}});
+ return nxt}
+function qmoves(a,b){return Object.keys(b).filter(id=>a[id]!==b[id]).map(id=>({id:+id,from:a[id],to:b[id]}))}
+async function qroster(){const d=D();let R=null;try{const j=await fetch(FPWORKER+"/live?lid="+d.lid+"&r=1").then(r=>r.json());R=j&&j.R&&j.R[String(d.my)]}catch(e){}
+ const byId=Object.fromEntries(rows().map(r=>[r.id,r]));
+ if(!R)return rows().map(r=>({...r}));
+ return R.map(p=>{const o=byId[p.id]||{};return{id:p.id,name:p.n,nba:p.tm,pos:p.pos||o.pos||[],slot:p.slot,injury:p.inj||o.injury||"",value:o.value,line:o.line||{}}})}
+/* ---- sheets ---- */
+function qsheet(html){let w=document.getElementById("qlsh");if(w)w.remove();w=document.createElement("div");w.id="qlsh";w.innerHTML=`<div class="bk" data-qx></div><div class="sh">${html}</div>`;document.body.appendChild(w);requestAnimationFrame(()=>w.classList.add("on"));return w}
+const qclose=()=>{const w=document.getElementById("qlsh");if(w){w.classList.remove("on");setTimeout(()=>w.remove(),200)}};
+function qlOpen(){const ds=qdays(),rng=ds.length>1?`${qfmt(ds[0])} – ${qfmt(ds[ds.length-1])}`:qfmt(ds[0]);
+ const w=qsheet(`<div class="hd"><b>QUICK LINEUP</b><button data-qx aria-label="Close">✕</button></div>
+ <p class="sub">Starts your healthy players who have a game, best players first. Players already in a game stay put. IR is left alone.</p>
+ <label class="op"><input type="radio" name="qlw" value="t" checked><span><b>Today</b><small>${qesc(qfmt(today()))}</small></span></label>
+ <label class="op"><input type="radio" name="qlw" value="r"><span><b>Rest of Matchup</b><small>${qesc(rng)}</small></span></label>
+ <button class="cf" data-qgo>Confirm</button>`);
+ w.querySelector("[data-qgo]").onclick=()=>{const rest=w.querySelector("input[value=r]").checked;qlRun(rest?ds:[today()])}}
+async function qlRun(ds){if(BUSY)return;BUSY=true;
+ const w=qsheet(`<div class="hd"><b>SETTING LINEUPS</b><button data-qx aria-label="Close">✕</button></div><div class="ql">${ds.map(d=>`<div class="qr" data-d="${d}"><span>${d===today()?"Today":qesc(qfmt(d))}</span><em>Waiting…</em></div>`).join("")}</div><button class="cf" data-qx>Done</button>`);
+ const set=(d,t,c)=>{const e=w.querySelector(`.qr[data-d="${d}"] em`);if(e){e.textContent=t;e.className=c||""}};
+ await qsched();const {act}=qslots();let R;try{R=await qroster()}catch(e){R=null}
+ if(!R||!R.length){ds.forEach(d=>set(d,"Couldn't load roster","bad"));BUSY=false;return}
+ let lineup=Object.fromEntries(R.map(r=>[r.id,r.slot])),total=0,fails=0;
+ for(const d of ds){set(d,"Setting…","run");const nx=qopt(R,lineup,d,act),mv=qmoves(lineup,nx);
+  if(!mv.length){set(d,"No changes","");lineup=nx;continue}
+  const j=await send(mv,d);
+  if(j&&j.ok){total+=mv.length;set(d,mv.length+" slot"+(mv.length>1?"s":"")+" updated","ok");lineup=nx}
+  else{fails++;set(d,(j&&j.error)==="cancelled"?"Not set":"Failed: "+((j&&j.error)||"error"),"bad");if((j&&j.error)==="cancelled"||(j&&j.error)==="wrong PIN")break}}
+ BUSY=false;
+ if(ds.includes(today())){const t=rows();t.forEach(r=>{if(lineup[r.id])r.slot=lineup[r.id]});rer()}
+ try{window.FPROSTPULL&&FPROSTPULL()}catch(e){}
+ if(total)toast(`Your lineup changes have been saved, ${total} slot${total>1?"s":""} updated`,false);else if(fails)toast("ESPN didn't take the lineup. Open ESPN to set it.",true);else toast("Lineup already set");}
+async function irOpen(){const w=qsheet(`<div class="hd"><b>MANAGE IR</b><button data-qx aria-label="Close">✕</button></div><div class="irb"><p class="sub">Loading roster…</p></div>`);
+ const R=await qroster(),{ir}=qslots(),on=R.filter(r=>r.slot==="IR"),el=R.filter(r=>r.slot!=="IR"&&/OUT|INJURY_RESERVE/.test(r.injury||""));
+ const full=on.length>=ir;const inj=r=>r.injury&&r.injury!=="ACTIVE"?`<em class="${/OUT|INJURY/.test(r.injury)?"o":"d"}">${r.injury==="INJURY_RESERVE"?"IR":r.injury==="DAY_TO_DAY"?"DTD":qesc(r.injury)}</em>`:"";
+ const row=(r,btn)=>`<div class="irr"><span class="nm"><b>${qesc(r.name)}</b><small>${qesc((POS(r).join(", ")||"-"))} · ${qesc(r.nba||"")} · ${qesc(r.slot)}</small></span>${inj(r)}${btn}</div>`;
+ w.querySelector(".irb").innerHTML=`<div class="irc">IR slots <b>${on.length}/${ir}</b> used</div>
+ <div class="irs">ON IR</div>${on.length?on.map(r=>row(r,`<button class="ib" data-ira="${r.id}">${OUTX.test(r.injury||"")?"Activate":"<span class=w>Must activate</span>"}</button>`)).join(""):`<p class="sub">Nobody on IR.</p>`}
+ <div class="irs">IR-ELIGIBLE (OUT)</div>${el.length?el.map(r=>row(r,`<button class="ib y" data-irm="${r.id}" ${full?"disabled":""}>${full?"IR full":"Move to IR"}</button>`)).join(""):`<p class="sub">No one is listed OUT right now.</p>`}
+ <p class="sub">Activating moves the player to your bench. ESPN refuses it if your roster would go over the limit, so drop someone first. Then run Quick Lineup to fill any empty starting spot.</p>`;
+ w.querySelector(".irb").onclick=async e=>{const a=e.target.closest("[data-ira],[data-irm]");if(!a||BUSY)return;const id=+(a.dataset.ira||a.dataset.irm),r=R.find(x=>x.id===id);if(!r)return;
+  const mv=a.dataset.ira?[{id,from:"IR",to:"BE"}]:[{id,from:r.slot,to:"IR"}];BUSY=true;a.disabled=true;a.textContent="Saving…";
+  const j=await send(mv,today());BUSY=false;
+  if(j&&j.ok){toast(a.dataset.ira?`${r.name} activated to bench`:`${r.name} moved to IR`);const t=rows().find(x=>x.id===id);if(t){t.slot=mv[0].to;rer()}try{window.FPROSTPULL&&FPROSTPULL()}catch(x){}irOpen()}
+  else{a.disabled=false;a.textContent="Retry";toast("ESPN didn't take it: "+((j&&j.error)||"error"),true)}}}
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-qx],[data-qlo],[data-iro]");if(!t)return;e.preventDefault();e.stopPropagation();
+ if(t.hasAttribute("data-qx"))qclose();else if(t.hasAttribute("data-qlo"))qlOpen();else irOpen()},true);
+/* the two buttons, on top of your own roster */
+function qbar(){if(!ON())return;const el=[...document.querySelectorAll("#views .view #fprost")].pop();if(!el||el.querySelector(".qlbar"))return;
+ const b=document.createElement("div");b.className="qlbar";b.innerHTML=`<button data-iro>Manage IR</button><button data-qlo>Quick Lineup</button>`;const ed=el.querySelector(".ed");let at=ed;while(at&&at.parentElement!==el)at=at.parentElement;el.insertBefore(b,at||el.firstChild)}
+new MutationObserver(()=>qbar()).observe(document.documentElement,{childList:true,subtree:true});setInterval(qbar,1500);
+
 document.addEventListener("click",e=>{if(SEL==null)return;if(e.target.closest&&e.target.closest("[data-lmv],#lmvp"))return;SEL=null;rer()});
 const st=document.createElement("style");st.textContent=`
 .ctb .sp.lmv{cursor:pointer;transition:background .15s,opacity .15s}
@@ -4524,7 +4603,7 @@ const st=document.createElement("style");st.textContent=`
 #lmvp .bx{width:min(320px,86vw);background:#18191c;border:1px solid #2c2d32;border-radius:20px;padding:20px;color:#fff;font-family:system-ui}
 #lmvp b{font:800 18px system-ui}#lmvp p{color:#9a9ca2;font-size:13px;line-height:1.4;margin:8px 0 14px}
 #lmvp input{width:100%;box-sizing:border-box;height:46px;border-radius:12px;border:1px solid #34353a;background:#0f1012;color:#fff;font-size:18px;padding:0 14px;letter-spacing:4px}
-#lmvp .r{display:flex;gap:10px;margin-top:14px}#lmvp .r button{flex:1;height:44px;border-radius:12px;border:0;background:#2a2b30;color:#fff;font:700 15px system-ui}#lmvp .r .y{background:#ffc62b;color:#111}`;
+.qlbar{display:flex;gap:10px;padding:10px 12px 8px}.qlbar button{flex:1;height:40px;border-radius:999px;border:1px solid #5b5c60;background:transparent;color:#fff;font:700 15px Roboto,-apple-system,sans-serif;cursor:pointer}.qlbar button:active{background:#2a2b2e}#qlsh{position:fixed;inset:0;z-index:2147483500}#qlsh .bk{position:absolute;inset:0;background:rgba(0,0,0,.55);opacity:0;transition:opacity .2s}#qlsh.on .bk{opacity:1}#qlsh .sh{position:absolute;left:0;right:0;bottom:0;max-height:86vh;overflow:auto;background:#1d1e1f;border-radius:18px 18px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));color:#fff;font-family:Roboto,-apple-system,sans-serif;transform:translateY(100%);transition:transform .22s}#qlsh.on .sh{transform:none}#qlsh .hd{display:flex;align-items:center;justify-content:space-between;padding-bottom:12px;border-bottom:1px solid #3a3b3c;margin-bottom:6px}#qlsh .hd b{font:700 19px "Roboto Condensed","Arial Narrow",sans-serif;letter-spacing:.02em}#qlsh .hd button{background:none;border:0;color:#aaa;font-size:20px;cursor:pointer}#qlsh .sub{color:#a8a9ad;font-size:13.5px;line-height:1.4;margin:8px 2px}#qlsh .op{display:flex;align-items:center;gap:14px;padding:14px 4px;border-bottom:1px solid #2c2d30;cursor:pointer}#qlsh .op input{width:22px;height:22px;accent-color:#2f7bff}#qlsh .op b{display:block;font-size:16px}#qlsh .op small{color:#a8a9ad;font-size:13.5px}#qlsh .cf{display:block;width:100%;height:48px;margin-top:16px;border:0;border-radius:999px;background:#2f7bff;color:#fff;font:700 16px Roboto,sans-serif;cursor:pointer}#qlsh .qr{display:flex;justify-content:space-between;align-items:center;padding:15px 4px;border-bottom:1px solid #2c2d30;font-size:16px}#qlsh .qr em{font-style:normal;color:#a8a9ad;font-size:14.5px}#qlsh .qr em.ok{color:#3fbf6f;font-weight:700}#qlsh .qr em.bad{color:#ff6b62;font-weight:700}#qlsh .qr em.run{color:#ffc62b}#qlsh .irc{margin:6px 2px 4px;font-size:14px;color:#cfd0d3}#qlsh .irs{margin:16px 2px 4px;font:700 13px "Roboto Condensed",sans-serif;color:#a8a9ad;letter-spacing:.05em}#qlsh .irr{display:flex;align-items:center;gap:10px;padding:12px 2px;border-bottom:1px solid #2c2d30}#qlsh .irr .nm{flex:1;min-width:0}#qlsh .irr .nm b{display:block;font-size:15.5px}#qlsh .irr .nm small{color:#a8a9ad;font-size:12.5px}#qlsh .irr em{font-style:normal;font-size:11px;font-weight:800;padding:2px 5px;border-radius:4px;background:#ff5a50;color:#fff}#qlsh .irr em.d{background:#e8a33a}#qlsh .ib{height:34px;padding:0 14px;border-radius:999px;border:1px solid #5b5c60;background:transparent;color:#fff;font:700 13.5px Roboto,sans-serif;cursor:pointer;white-space:nowrap}#qlsh .ib.y{background:#2f7bff;border-color:#2f7bff}#qlsh .ib:disabled{opacity:.4}#qlsh .ib .w{color:#ffc62b}#lmvp .r{display:flex;gap:10px;margin-top:14px}#lmvp .r button{flex:1;height:44px;border-radius:12px;border:0;background:#2a2b30;color:#fff;font:700 15px system-ui}#lmvp .r .y{background:#ffc62b;color:#111}`;
 document.head.appendChild(st);
 })();
 
@@ -7796,6 +7875,11 @@ html body .pp .pplog tr:nth-child(odd)>td:first-child,html body .pp .pplog tr:nt
 html body .rt.avt2 .rtl .avp{height:62px!important;min-height:62px!important;max-height:62px!important;box-sizing:border-box!important;overflow:hidden!important;padding-top:0!important;padding-bottom:0!important}
 html body .rt.avt2 .rtr tr td{height:62px!important;max-height:62px!important;box-sizing:border-box!important;padding-top:0!important;padding-bottom:0!important;line-height:1.1!important}
 .avt2 .rtl .avp .nm b,.avt2 .rtl .avp .nm small{line-height:1.15!important}
+
+.view .avcard:has(.avt2){margin-left:-18px!important;margin-right:-18px!important;border-radius:0!important;border-left:0!important;border-right:0!important}
+html body .rt.avt2{grid-template-columns:228px minmax(0,1fr)!important}
+html body .rt.avt2 .rtl .avp{height:64px!important;min-height:64px!important;max-height:64px!important}
+html body .rt.avt2 .rtr tr td{height:64px!important;max-height:64px!important}
 </style>
 <script id="poolwin">/* Players list windows from pool.json (refreshed 2x daily from BBM): 15 Day, 30 Day, 2027 season. Makes/attempts not in BBM export, so FGM/FGA shows -/- for these. */
 (function(){const nm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[^a-z]/g,"").replace(/(jr|sr|iii|ii|iv)$/,"");
