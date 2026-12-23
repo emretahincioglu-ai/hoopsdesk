@@ -2503,7 +2503,7 @@ function hzPool(d,wf,key){if(HZP&&HZP.d===d&&HZP.k===key)return HZP.s;const L=d.
  const S={st,raw};HZP={d,k:key,s:S};return S}
 function hzC(p,c,w,wf,key){if(!HZ.on||!w)return "";let z;if(HZ.sc==="fa"){if(!w.line)return "";const P=hzPool(WH.data,wf,key),[m,sd]=P.st[c]||[0,1];z=(P.raw(w.line,c)-m)/sd;if((D.rev||[]).includes(c))z=-z}else z=(w.z||{})[c]||0;return z>=1?"zg2 zpl":z<=-1?"zr2 zpl":""}
 
-function whF(p){if(WH.fteam&&p.nba!==WH.fteam)return false;if(WH.fday){const[w,i]=WH.fday.split(":");const g=p.g&&p.g[w];if(!g||!g.includes(+i))return false}return true}
+function whF(p){if(WH.fteam&&p.nba!==WH.fteam)return false;if(WH.fday){if(!WH.fday.split(",").every(x=>{const[w,i]=x.split(":");const g=p.g&&p.g[w];return g&&g.includes(+i)}))return false}return true}
 function whAll(){const d=WH.data,views=WVIEWS.filter(([k])=>k==="sched"||(d.windows||["proj"]).includes(k)),vname=(WVIEWS.find(v=>v[0]===WH.win)||["","2027 Proj"])[1];
  const q=WH.q.trim().toLowerCase(),W=p=>p.win[WH.win];let L=whSrc(d).filter(p=>(!q||p.name.toLowerCase().includes(q))&&(WH.pos==="ALL"||(p.pos||[]).includes(WH.pos))&&whF(p));
  const sk=WH.asort||"rost",val=p=>{const w=W(p);if(sk==="rost")return p.owned||0;if(sk==="trend")return p.trend||0;if(sk==="fit")return w?whFit(p):-99;if(sk==="wk"){const g=p.g?(WH.tab==="next"?p.g.n:p.g.t).length:0,pw=p.win.proj||w;const v=D.isPts?(pw&&pw.line?(+pw.line.FPTS||0):0):(w?whFit(p)+3:0);return v*g+(g?0:-1e6)}if(!w)return -1e9;const l=w.line;return sk==="TO"?-(l.TO||0):(l[sk]||0)};L.sort((a,b)=>val(b)-val(a));L=L.slice(0,80);
@@ -3474,7 +3474,7 @@ function teams(){const d=WH().data||{},s=new Set();[...(d.players||[]),...(d.min
 const AV=[["all","All"],["avail","Available"],["ros","On my roster"]];
 function body(){const W=WH();if(kind==="views"){const win=(W.data||{}).windows||["proj"],cur=(VIEWS.find(v=>v[0]===W.win)||["","2027 Proj"])[1];return `<button class="vh" data-vclose style="height:${HH}px;font:${PF.w} ${PF.fs}px ${PF.ff};padding:0 ${PF.pr}px 0 0"><span class="vt">${esc(cur)} ⌄</span></button>`+VIEWS.map(([k,l])=>{const ok=k==="sched"||win.includes(k);return `<button class="it ${W.win===k?"on":""}" ${ok?`data-pv="${k}"`:'disabled style="opacity:.35;white-space:nowrap"'}><span>${l}</span>${W.win===k?'<span class="ck">✓</span>':""}</button>`}).join("")}
  const sorts=SORTS.filter(([k])=>!(window.HDX&&HDX.D&&HDX.D.isPts&&k==="fit"));
- if(page==="main"){const dl=dayList(),dv=(dl.find(x=>x[0]===W.fday)||[,"All"])[1];
+ if(page==="main"){const dl=dayList(),dv=(()=>{const S=(W.fday||"").split(",").filter(Boolean);if(!S.length)return "All";const L=S.map(k=>(dl.find(x=>x[0]===k)||[,k])[1]);return L.length===1?L[0]:L.map(l=>String(l).split(",")[0]).join(", ")})();
   return `<div class="ph">Filters<button class="rs" data-pr>Reset</button></div>
   <button class="it" data-pt="mine"><span>Show my team</span><span class="sw ${W.fmine?"on":""}"></span></button><div class="sep"></div>
   <button class="it" data-pg="avail"><span>Availability</span><span class="v">${(AV.find(x=>x[0]===(W.favail||"avail"))||[,""])[1]}</span><span class="ch">›</span></button>
@@ -3483,7 +3483,7 @@ function body(){const W=WH();if(kind==="views"){const win=(W.data||{}).windows||
  const hd=t=>`<div class="ph"><button data-pb aria-label="Back">‹</button>${t}</div>`;
  const row=(k,l,on,extra)=>`<button class="it ${on?"on":""}" data-ps="${esc(k)}">${extra||""}<span>${esc(l)}</span>${on?'<span class="ck">✓</span>':""}</button>`;
  if(page==="avail")return hd("Availability")+AV.map(([k,l])=>row(k,l,(W.favail||"avail")===k)).join("");
- if(page==="day")return hd("Playing")+row("","All",!W.fday)+dayList().map(([k,l])=>row(k,l,W.fday===k)).join("");
+ if(page==="day")return hd("Playing")+row("","All",!W.fday)+dayList().map(([k,l])=>row(k,l,(W.fday||"").split(",").includes(k))).join("");
  if(page==="team")return hd("Pro team")+row("","All teams",!W.fteam)+teams().map(a=>row(a,TN[a]||a,W.fteam===a,`<img src="${esc(logo(a))}" alt="" onerror="this.style.visibility='hidden'">`)).join("");
  if(page==="sort")return hd("Sort by")+sorts.map(([k,l])=>row(k,l,(W.asort||"rost")===k)).join("");return ""}
 function paint(dir){const pin=pp.querySelector(".pin"),h0=pp.offsetHeight;pin.innerHTML=body();pin.scrollTop=0;if(!dir)return;const h1=pp.offsetHeight;
@@ -3510,7 +3510,7 @@ function onClick(e){e.stopPropagation();const t=e.target.closest("button");if(!t
  if(t.hasAttribute("data-pr")){W.fmine=false;W.favail="avail";W.fday="";W.fteam="";apply(1);paint(0);return}
  if(t.dataset.pg){page=t.dataset.pg;paint(1);return}
  if(t.hasAttribute("data-pb")){page="main";paint(-1);return}
- if(t.dataset.ps!==undefined){const v=t.dataset.ps;if(page==="avail")W.favail=v;else if(page==="day")W.fday=v;else if(page==="team")W.fteam=v;else if(page==="sort"){W.asort=v;W._ast=1}apply(1);page="main";paint(-1)}}
+ if(t.dataset.ps!==undefined){const v=t.dataset.ps;if(page==="avail")W.favail=v;else if(page==="day"){const S=new Set((W.fday||"").split(",").filter(Boolean));if(!v)S.clear();else if(S.has(v))S.delete(v);else S.add(v);W.fday=dayList().map(x=>x[0]).filter(k=>S.has(k)).join(",");apply(1);paint(0);return}else if(page==="team")W.fteam=v;else if(page==="sort"){W.asort=v;W._ast=1}apply(1);page="main";paint(-1)}}
 document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-whv],[data-whs]");if(!t||!window.HDX||!HDX.WH)return;e.preventDefault();e.stopPropagation();if(po){close();return}open(t.hasAttribute("data-whv")?"views":"filters",t)},true);
 setInterval(mark,1000);
 })();
@@ -7883,6 +7883,11 @@ html body .rt.avt2 .rtr tr td{height:64px!important;max-height:64px!important}
 .avp .pw em,.avp .pw em.o{background:#d0393e!important;color:#fff!important;font-family:Roboto,-apple-system,sans-serif!important;font-weight:800!important;font-size:9.5px!important;padding:1px 4px!important;border-radius:3px!important;letter-spacing:.02em}
 
 .rflt .qlbar{display:contents!important}.rflt .qlbar button,.rflt .rpill{flex:1 1 0!important;min-width:0!important;height:30px!important;justify-content:center!important;padding:0 6px!important;font:500 13px -apple-system,system-ui,sans-serif!important;border-radius:15px!important;margin:0!important;box-sizing:border-box!important}.rflt{gap:8px!important;padding:0 12px!important}
+
+.view>.avbar{position:sticky!important;top:calc(var(--hdh,93px) - 3px - var(--sat,0px))!important;z-index:29!important;background:#000!important;margin-left:-18px!important;margin-right:-18px!important;padding-left:18px!important;padding-right:18px!important;padding-top:6px!important;padding-bottom:8px!important;border-bottom:1px solid #2a2b2e}
+.avp .pw .av,.avp .pw>img,.avp .pw>span:first-child{width:46px!important;height:46px!important;min-width:46px!important;font-size:15px!important}
+.avp .pw{width:46px!important;height:46px!important;flex:none!important}
+.avp .pw em,.avp .pw em.o{bottom:-4px!important;font-size:10px!important;line-height:13px!important;padding:0 3px!important;border-radius:3px!important}
 </style>
 <script id="poolwin">/* Players list windows from pool.json (refreshed 2x daily from BBM): 15 Day, 30 Day, 2027 season. Makes/attempts not in BBM export, so FGM/FGA shows -/- for these. */
 (function(){const nm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[^a-z]/g,"").replace(/(jr|sr|iii|ii|iv)$/,"");
@@ -7894,3 +7899,5 @@ function apply(){try{const W=window.HDX&&HDX.WH,d=W&&W.data;if(!d||!POOL||done==
  d.windows=[...new Set([...(d.windows||["proj"]),"l15","l30","season"])];try{if(HDX.TAB==="waivers")HDX.whRe()}catch(e){}}catch(e){}}
 fetch("pool.json?v="+Date.now()).then(r=>r.json()).then(j=>{POOL=j;apply()}).catch(()=>{});
 setInterval(apply,1500)})();</script>
+
+<script id="hdhvar">setInterval(()=>{try{document.querySelectorAll("#views .view").forEach(v=>{const h=v.querySelector(":scope>.hdstk");if(h){const x=h.offsetHeight+"px";if(v.style.getPropertyValue("--hdh")!==x)v.style.setProperty("--hdh",x)}})}catch(e){}},400)</script>
