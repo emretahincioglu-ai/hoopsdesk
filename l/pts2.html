@@ -1929,7 +1929,7 @@ function ppNav(d){if(!PP)return;const n=PP.i+d;if(n<0||n>=PP.list.length){const 
  ppFetch(PP.r)}
 function ppGest(el){let sx=0,sy=0,dx=0,dy=0,mode=null,top0=0;
  el.addEventListener("touchcancel",()=>{if(window.__ppCtl)__ppCtl.end(false);mode=null},{passive:true});el.addEventListener("touchstart",e=>{const t=e.touches[0];sx=t.clientX;sy=t.clientY;dx=dy=0;mode=null;top0=el.scrollTop},{passive:true});
- el.addEventListener("touchmove",e=>{const t=e.touches[0];dx=t.clientX-sx;dy=t.clientY-sy;if(!mode){if(Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)*1.4&&!e.target.closest(".hscroll,.rtr,.ppt"))mode="x";else if(dy>12&&top0<=0&&el.scrollTop<=0)mode="y";else if(Math.abs(dy)>12)mode="scroll"}
+ el.addEventListener("touchmove",e=>{const t=e.touches[0];dx=t.clientX-sx;dy=t.clientY-sy;if(!mode){if(Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)*1.4&&!e.target.closest(".hscroll,.rtr,.ppt,.pplog,.fplg,table,[data-hx]"))mode="x";else if(dy>12&&dy>Math.abs(dx)*1.2&&top0<=0&&el.scrollTop<=0)mode="y";else if(Math.abs(dy)>12||Math.abs(dx)>12)mode="scroll"}
   if(mode==="y"){e.preventDefault();if(window.__ppCtl){const _n=performance.now(),_g=window.__ppG||{};window.__ppG={y:dy,t:_n,v:_g.t?(dy-_g.y)/Math.max(1,_n-_g.t):0};__ppCtl.set((dy-10)/Math.max(240,innerHeight*.45));return}if(window.__ppOrig||window.__ppClosing){if(dy>10&&!window.__ppClosing){window.__ppForce=Date.now();window.__ppScrubReq=1;window.__ppG=null;if(!(window.__ppUnmorph&&__ppUnmorph(el))){window.__ppScrubReq=0;ppClose()}}return}el.style.transition="none";el.style.transform=`translateY(${Math.max(0,dy)}px)`}else if(mode==="x"){e.preventDefault();el.style.transition="none";const _w=el.offsetWidth||400,_p=Math.min(1,Math.abs(dx)/_w);el.style.transformOrigin="50% 30%";el.style.transform=`translateX(${dx*.08}px) scale(${1-_p*.1})`;el.style.filter=`brightness(${1-_p*.45})`}},{passive:false});
  el.addEventListener("touchend",()=>{if(mode==="y"&&window.__ppCtl){const g=window.__ppG||{v:0},k=__ppCtl.p(),go=g.v>.35||(k>.3&&g.v>-.15);__ppCtl.end(go);if(go)PP=null;mode=null;return}if(mode==="y"){el.style.transition="";if(dy>110){el.style.transform="";ppClose()}else el.style.transform=""}else if(mode==="x"){if(Math.abs(dx)>70)ppNav(dx<0?1:-1);else{el.style.transition="transform .22s cubic-bezier(.2,.8,.2,1), filter .22s";el.style.transform="";el.style.filter="";setTimeout(()=>{el.style.transition="";el.style.transformOrigin=""},240)}}mode=null})}
 let PP=null;
@@ -7888,6 +7888,8 @@ html body .rt.avt2 .rtr tr td{height:64px!important;max-height:64px!important}
 .avp .pw .av,.avp .pw>img,.avp .pw>span:first-child{width:46px!important;height:46px!important;min-width:46px!important;font-size:15px!important}
 .avp .pw{width:46px!important;height:46px!important;flex:none!important}
 .avp .pw em,.avp .pw em.o{bottom:-4px!important;font-size:10px!important;line-height:13px!important;padding:0 3px!important;border-radius:3px!important}
+
+.pp .pplog,section.fplg table{touch-action:pan-x pan-y!important;overscroll-behavior:contain!important}
 </style>
 <script id="poolwin">/* Players list windows from pool.json (refreshed 2x daily from BBM): 15 Day, 30 Day, 2027 season. Makes/attempts not in BBM export, so FGM/FGA shows -/- for these. */
 (function(){const nm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[^a-z]/g,"").replace(/(jr|sr|iii|ii|iv)$/,"");
